@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #152033;
+  --color-muted: #526075;
+  --color-accent: #1947e5;
+  --color-line: #dce1eb;
+  --color-paper: #ffffff;
+  --color-wash: #f3f5fa;
+  --color-navy: #101d35;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
+  --font-display: var(--font-lora), Georgia, serif;
+}
+
+/* Keep the existing design's responsive boundaries during the migration. */
+@custom-variant compact (@media (width <= 1050px));
+@custom-variant tablet (@media (width <= 800px));
+@custom-variant phone (@media (width <= 450px));
+@custom-variant wide (@media (width >= 1500px));
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  body {
+    @apply bg-paper font-sans text-[1rem] leading-[1.65] text-ink antialiased;
+  }
+  ::selection {
+    @apply bg-[#c7d8ff] text-navy;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display font-semibold leading-[1.1] tracking-[-0.045em];
+  }
+  h1 {
+    @apply text-[clamp(3.1rem,6.8vw,6.8rem)];
+  }
+  h2 {
+    @apply text-[clamp(2rem,3.5vw,3.5rem)];
+  }
+  h3 {
+    @apply text-[1.5rem];
+  }
+  p {
+    @apply text-muted;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(a, button, input, textarea, select, summary):focus-visible {
+    @apply outline-3 outline-offset-[5px] outline-[#668cff];
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      @apply scroll-auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
