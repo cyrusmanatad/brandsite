@@ -43,17 +43,22 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
         run: |
           set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._/-]*$ ]]
-          [[ "$VALIDATED_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$RELEASE_TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._/-]*$ ]] || { echo "::error::Invalid release tag"; exit 1; }
+          [[ "$VALIDATED_COMMIT" =~ ^[a-f0-9]{40}$ ]] || { echo "::error::CI did not return a valid commit SHA"; exit 1; }
           deployment_log="$(mktemp)"
-          ssh -o BatchMode=yes "$VPS_USER@$VPS_HOST" bash -s -- "$RELEASE_TAG" "$VALIDATED_COMMIT" <<'REMOTE' | tee "$deployment_log"
-            set -euo pipefail
+          ssh -o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=12 "$VPS_USER@$VPS_HOST" bash -s -- "$RELEASE_TAG" "$VALIDATED_COMMIT" <<'REMOTE' | tee "$deployment_log"
+            set -Eeuo pipefail
+            trap 'status=$?; printf "Deployment failed at remote line %s (exit %s).\n" "$LINENO" "$status" >&2; exit "$status"' ERR
+            printf '%s\n' 'SSH connected; checking VPS prerequisites.'
             umask 022
-            cd /opt/brandsite
-            test -f .env.prod
-            test -z "$(git status --porcelain --untracked-files=no)"
+            cd /opt/brandsite || { echo "Missing or inaccessible /opt/brandsite" >&2; exit 1; }
+            test -r .env.prod || { echo "Missing or unreadable /opt/brandsite/.env.prod; complete the VPS environment setup." >&2; exit 1; }
+            if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+              echo "Tracked files have local changes. Review git status on the VPS before deploying." >&2
+              exit 1
+            fi
             git fetch origin tag "$1"
-            test "$(git rev-parse "$1^{commit}")" = "$2"
+            test "$(git rev-parse "$1^{commit}")" = "$2" || { echo "VPS release tag differs from the CI-validated commit." >&2; exit 1; }
             git checkout --detach "$2"
             compose=(docker compose --env-file .env.prod -f docker-compose.prod.yml)
             "${compose[@]}" config --quiet

@@ -17,7 +17,7 @@ This repository implements the marketing website and its inquiry backend. It doe
 - Backend: Laravel 13 with PHP 8.3, PostgreSQL 16 via root `compose.yaml`.
 - Existing portfolio: https://portfolio.cyrusmanatad.com/. Its source is a separate Vite/React repository at `/home/cyrusadmin/cyrusmanatad.github.io`; do not confuse that repository with this application.
 - Pages: `/`, `/services`, `/work`, `/work/[slug]`, `/about`, `/contact`, `/privacy`, plus sitemap, robots, and the inquiry proxy.
-- This is a Next.js server application, not a static export. Production configuration targets https://cyrusmanatad.com; see the production section below. Live deployment has not been performed.
+- This is a Next.js server application, not a static export. Production configuration targets https://cyrusmanatad.com; see the production section below. Live deployment has been attempted but success is not confirmed.
 
 ## Confirmed project attribution
 
@@ -96,12 +96,18 @@ Use README.md for complete setup. Local environment files already exist, are ign
 
 At the 2026-10-04 handoff, frontend build and lint passed. Browser checks verified the technology design on homepage/work at 1440, 1050, 800, 390, and 320px, including fonts, palette, all 34 technologies, aligned desktop panels, stacked mobile panels, and no horizontal overflow. Earlier checks covered the carousel, scroll-up navigation, responsive logo, paragraph alignment, and contact bullets. This is historical validation; verify relevant behavior again after future changes.
 
-There is no unfinished requested feature at this handoff. Owner notifications and an admin interface remain possible future work, not active tasks or implied authorization.
+The saved deployment migration checklist below is pending; no product feature change is pending. Owner notifications and an admin interface remain possible future work, not active tasks or implied authorization.
 
 ## Production setup (2026-10-04)
 
 Cyrus approved `cyrusmanatad.com` and reuse of Bentadoor’s existing production database. `docker-compose.prod.yml` runs Next.js standalone, Laravel PHP-FPM and NGINX, with no PostgreSQL service. It joins Bentadoor’s external Docker network. PostgreSQL tables and migrations live in a dedicated `brandsite` schema with a separate restricted `brandsite_app` role; local development still defaults to `public`. `production:verify-database` validates isolation before deployment/migrations.
 
-GitHub CI validates a disposable shared-schema PostgreSQL fixture and frontend checks. The release/manual-tag workflow deploys the validated commit over SSH to `/opt/brandsite`, backs up only Brandsite’s schema/storage, migrates and verifies HTTP availability. It retains Bentadoor’s deployment stdin and file-permission fixes. Production credentials are in ignored `.env.prod`; `.env.prod.example` contains placeholders. README covers database provisioning, SSH secrets, TLS edge routing, backups and recovery. Server provisioning and live deployment have not been executed.
+GitHub CI validates a disposable shared-schema PostgreSQL fixture and frontend checks. The release/manual-tag workflow deploys the validated commit over SSH to `/opt/brandsite`, backs up only Brandsite’s schema/storage, migrates and verifies HTTP availability. It retains Bentadoor’s deployment stdin and file-permission fixes. Production credentials are in ignored `.env.prod`; `.env.prod.example` contains placeholders. README covers database provisioning, SSH secrets, TLS edge routing, backups and recovery. Cyrus has begun VPS provisioning and attempted deployment; successful live operation is not confirmed.
 
 Production setup verification passed: both Docker images built; all 21 backend tests passed against a disposable PostgreSQL 16 database; frontend lint/types passed; NGINX configuration and container health passed; homepage/contact/sitemap/robots and inquiry validation/submission passed over HTTP. A schema-only backup/restore retained the existing public-table marker. The host Turbopack build encountered worker-port restrictions; the actual Docker production build succeeded. Temporary integration resources were removed after verification.
+
+Deployment SSH uses 15-second keepalives (12 unanswered probes before disconnecting) to tolerate long remote image builds. A reported broken-pipe disconnect occurred after Next.js compilation. VPS diagnostics showed severe memory pressure (1.6 GiB RAM, 1 GiB swap full) while frontend and PHP-extension builds were running. No recent OOM kill or reboot was reported. Cyrus stopped the confirmed Brandsite build processes; available RAM recovered to 962 MiB and swap usage fell to 286 MiB. The precise SSH failure cause remains unproven.
+
+## Pending handoff: build migration
+
+Cyrus requested a comprehensive saved plan before resting. See [BUILD_MIGRATION_TODO.md](BUILD_MIGRATION_TODO.md) for moving production image builds to GitHub Actions, private GHCR publication and OVH pull-only deployment by immutable digest, including credentials, tests, backups and rollback. This is a plan, not an implemented migration. Do not rerun the existing server-build workflow until the migration is ready. Resume from the checklist and inspect existing uncommitted workflow diagnostic/keepalive edits first. The private VPS checkout, `.env.prod` and SSH access have been under setup; database/edge/registry readiness still needs confirmation.
