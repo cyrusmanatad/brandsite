@@ -1,0 +1,19 @@
+FROM php:8.3-fpm
+RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev libonig-dev unzip \
+    && docker-php-ext-install pdo_pgsql mbstring opcache \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /var/www/html
+COPY . .
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+    && chown -R root:www-data /var/www/html \
+    && chmod -R u=rwX,g=rX,o= /var/www/html \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R u=rwX,g=rwX,o= storage bootstrap/cache \
+    && chmod 755 docker-entrypoint.prod.sh
+USER www-data
+RUN php artisan --version
+USER root
+ENTRYPOINT ["/var/www/html/docker-entrypoint.prod.sh"]
+CMD ["php-fpm"]
