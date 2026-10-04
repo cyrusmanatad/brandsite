@@ -15,3 +15,6 @@ backend/bootstrap/cache/*.php
 *.log
 *.tsbuildinfo
 .DS_Store
+
+!.env.prod.example
+/backups/
