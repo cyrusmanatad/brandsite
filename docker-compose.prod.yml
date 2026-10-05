@@ -1,9 +1,7 @@
 name: brandsite
 services:
   brandsite-backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile.prod
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE to a tested image digest}
     restart: unless-stopped
     environment:
       APP_NAME: Cyrus Brandsite API
@@ -15,7 +13,7 @@ services:
       DB_HOST: ${DB_HOST:-bentadoor-postgres}
       DB_PORT: 5432
       DB_DATABASE: ${DB_DATABASE:?Set the existing Bentadoor database name}
-      DB_USERNAME: ${DB_USERNAME:-brandsite_app}
+      DB_USERNAME: ${DB_USERNAME:-brandsite_user}
       DB_PASSWORD: ${DB_PASSWORD:?Set the dedicated Brandsite role password}
       DB_SCHEMA: brandsite
       DB_SSLMODE: ${DB_SSLMODE:-prefer}
@@ -28,11 +26,7 @@ services:
       - backend_storage:/var/www/html/storage
     networks: [app, bentadoor]
   brandsite-frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile.prod
-      args:
-        SITE_URL: ${SITE_URL:?Set SITE_URL}
+    image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE to a tested image digest}
     restart: unless-stopped
     environment:
       SITE_URL: ${SITE_URL}
@@ -57,7 +51,7 @@ services:
       PGHOST: ${DB_HOST:-bentadoor-postgres}
       PGPORT: 5432
       PGDATABASE: ${DB_DATABASE:?Set DB_DATABASE}
-      PGUSER: ${DB_USERNAME:-brandsite_app}
+      PGUSER: ${DB_USERNAME:-brandsite_user}
       PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
     networks: [bentadoor]
 networks:

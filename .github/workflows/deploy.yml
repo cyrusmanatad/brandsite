@@ -14,17 +14,98 @@ concurrency:
   group: brandsite-production-deployment
   cancel-in-progress: false
 jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   validate:
+    needs: resolve
     uses: ./.github/workflows/ci.yml
     with:
-      ref: ${{ github.event.release.tag_name || inputs.tag }}
-  deploy:
+      ref: ${{ needs.resolve.outputs.commit }}
+      release: true
+  images:
     needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      backend: ${{ steps.publish.outputs.backend }}
+      frontend: ${{ steps.publish.outputs.frontend }}
+    env:
+      COMMIT: ${{ needs.validate.outputs.commit }}
+      PLATFORM: ${{ vars.PRODUCTION_PLATFORM || 'linux/amd64' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.commit }}
+      - name: Require confirmed target architecture
+        run: |
+          test "$PLATFORM" = linux/amd64 || { echo 'Set PRODUCTION_PLATFORM=linux/amd64 only after confirming VPS uname -m is x86_64. Other platforms need a matching smoke-test runner.' >&2; exit 1; }
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: backend
+          file: backend/Dockerfile.prod
+          platforms: ${{ env.PLATFORM }}
+          load: true
+          tags: ghcr.io/cyrusmanatad/brandsite-backend:sha-${{ env.COMMIT }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/cyrusmanatad/brandsite
+            org.opencontainers.image.revision=${{ env.COMMIT }}
+          cache-from: type=gha,scope=brandsite-backend
+          cache-to: type=gha,mode=max,scope=brandsite-backend
+      - uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          file: frontend/Dockerfile.prod
+          platforms: ${{ env.PLATFORM }}
+          load: true
+          tags: ghcr.io/cyrusmanatad/brandsite-frontend:sha-${{ env.COMMIT }}
+          build-args: SITE_URL=https://cyrusmanatad.com
+          labels: |
+            org.opencontainers.image.source=https://github.com/cyrusmanatad/brandsite
+            org.opencontainers.image.revision=${{ env.COMMIT }}
+          cache-from: type=gha,scope=brandsite-frontend
+          cache-to: type=gha,mode=max,scope=brandsite-frontend
+      - name: Test the built artifacts before publication
+        env:
+          BACKEND_IMAGE: ghcr.io/cyrusmanatad/brandsite-backend:sha-${{ env.COMMIT }}
+          FRONTEND_IMAGE: ghcr.io/cyrusmanatad/brandsite-frontend:sha-${{ env.COMMIT }}
+        run: bash .github/scripts/smoke-images.sh
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the exact tested images and capture digests
+        id: publish
+        run: |
+          set -Eeuo pipefail
+          for component in backend frontend; do
+            image="ghcr.io/cyrusmanatad/brandsite-$component:sha-$COMMIT"
+            docker push "$image"
+            reference=$(docker image inspect "$image" --format '{{index .RepoDigests 0}}')
+            [[ "$reference" =~ ^ghcr.io/cyrusmanatad/brandsite-$component@sha256:[a-f0-9]{64}$ ]]
+            echo "$component=$reference" >> "$GITHUB_OUTPUT"
+          done
+  deploy:
+    needs: [validate, images]
     runs-on: ubuntu-latest
     environment:
       name: production
       url: https://cyrusmanatad.com
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.commit }}
       - uses: webfactory/ssh-agent@v0.9.1
         with:
           ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
@@ -35,66 +116,22 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-      - name: Deploy checked release
+      - name: Deploy tested digests
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
           VALIDATED_COMMIT: ${{ needs.validate.outputs.commit }}
+          BACKEND_IMAGE: ${{ needs.images.outputs.backend }}
+          FRONTEND_IMAGE: ${{ needs.images.outputs.frontend }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
         run: |
-          set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._/-]*$ ]] || { echo "::error::Invalid release tag"; exit 1; }
-          [[ "$VALIDATED_COMMIT" =~ ^[a-f0-9]{40}$ ]] || { echo "::error::CI did not return a valid commit SHA"; exit 1; }
-          deployment_log="$(mktemp)"
-          ssh -o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=12 "$VPS_USER@$VPS_HOST" bash -s -- "$RELEASE_TAG" "$VALIDATED_COMMIT" <<'REMOTE' | tee "$deployment_log"
-            set -Eeuo pipefail
-            trap 'status=$?; printf "Deployment failed at remote line %s (exit %s).\n" "$LINENO" "$status" >&2; exit "$status"' ERR
-            printf '%s\n' 'SSH connected; checking VPS prerequisites.'
-            umask 022
-            cd /opt/brandsite || { echo "Missing or inaccessible /opt/brandsite" >&2; exit 1; }
-            test -r .env.prod || { echo "Missing or unreadable /opt/brandsite/.env.prod; complete the VPS environment setup." >&2; exit 1; }
-            if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-              echo "Tracked files have local changes. Review git status on the VPS before deploying." >&2
-              exit 1
-            fi
-            git fetch origin tag "$1"
-            test "$(git rev-parse "$1^{commit}")" = "$2" || { echo "VPS release tag differs from the CI-validated commit." >&2; exit 1; }
-            git checkout --detach "$2"
-            compose=(docker compose --env-file .env.prod -f docker-compose.prod.yml)
-            "${compose[@]}" config --quiet
-            "${compose[@]}" build
-            "${compose[@]}" run --rm --no-deps -T brandsite-backend php artisan production:verify-database --no-interaction < /dev/null
-            umask 077
-            mkdir -p backups
-            chmod 700 backups
-            backup="backups/pre-$(date -u +%Y%m%dT%H%M%SZ)-$2.dump"
-            # Non-import commands must not consume the remaining SSH script.
-            # Only this application's ingress stops; Bentadoor stays running.
-            "${compose[@]}" stop brandsite-nginx
-            "${compose[@]}" run --rm --no-deps -T database-tools pg_dump --format=custom --schema=brandsite < /dev/null > "$backup"
-            "${compose[@]}" run --rm --no-deps -T database-tools pg_restore --list < "$backup" > /dev/null
-            "${compose[@]}" run --rm --no-deps -T brandsite-backend tar -C /var/www/html/storage -czf - . < /dev/null > "$backup.storage.tgz"
-            tar -tzf "$backup.storage.tgz" > /dev/null
-            "${compose[@]}" run --rm --no-deps -T brandsite-backend php artisan migrate --force --no-interaction < /dev/null
-            "${compose[@]}" up -d --force-recreate brandsite-backend brandsite-frontend brandsite-nginx
-            ready=false
-            for attempt in {1..24}; do
-              if "${compose[@]}" exec -T brandsite-nginx sh -ec 'wget -q -T 5 -O /dev/null http://127.0.0.1/; wget -q -T 5 -O /dev/null http://127.0.0.1:8080/up' < /dev/null; then
-                ready=true
-                break
-              fi
-              sleep 5
-            done
-            if [ "$ready" != true ]; then
-              "${compose[@]}" ps -a
-              exit 1
-            fi
-            "${compose[@]}" exec -T --user www-data brandsite-backend php artisan production:verify-database --no-interaction < /dev/null
-            "${compose[@]}" exec -T --user www-data brandsite-backend php artisan migrate:status --no-interaction < /dev/null
-            printf '%s\n' 'BRANDSITE_DEPLOYMENT_COMPLETE'
-          REMOTE
-          grep -Fxq 'BRANDSITE_DEPLOYMENT_COMPLETE' "$deployment_log"
-          for path in / /contact /sitemap.xml /robots.txt; do
-            curl --fail --silent --show-error --retry 3 --retry-delay 5 --max-time 20 \
-              --output /dev/null "https://cyrusmanatad.com$path"
-          done
+          set -Eeuo pipefail
+          [[ "$RELEASE_TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._/-]*$ ]]
+          [[ "$VALIDATED_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$BACKEND_IMAGE" =~ ^ghcr.io/cyrusmanatad/brandsite-backend@sha256:[a-f0-9]{64}$ ]]
+          [[ "$FRONTEND_IMAGE" =~ ^ghcr.io/cyrusmanatad/brandsite-frontend@sha256:[a-f0-9]{64}$ ]]
+          deployment_log=$(mktemp)
+          ssh -o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=12 "$VPS_USER@$VPS_HOST" \
+            bash -s -- "$RELEASE_TAG" "$VALIDATED_COMMIT" "$BACKEND_IMAGE" "$FRONTEND_IMAGE" \
+            < .github/scripts/deploy-remote.sh | tee "$deployment_log"
+          grep -Fxq BRANDSITE_DEPLOYMENT_COMPLETE "$deployment_log"
