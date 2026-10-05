@@ -8,6 +8,9 @@ on:
       ref:
         required: true
         type: string
+      release:
+        default: false
+        type: boolean
     outputs:
       commit:
         value: ${{ jobs.backend.outputs.commit }}
@@ -97,10 +100,20 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+        if: ${{ !inputs.release }}
+      - run: npx next typegen
+        if: ${{ inputs.release }}
       - run: npx tsc --noEmit
+      - name: Verify deployment guards
+        working-directory: .
+        run: |
+          bash -n .github/scripts/deploy-remote.sh .github/scripts/smoke-images.sh
+          python3 .github/scripts/test-deployment.py
       - name: Validate production Compose
         working-directory: .
         env:
           APP_KEY: ci-only-placeholder
           DB_PASSWORD: ci-only-placeholder
+          BACKEND_IMAGE: ghcr.io/cyrusmanatad/brandsite-backend@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          FRONTEND_IMAGE: ghcr.io/cyrusmanatad/brandsite-frontend@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
         run: docker compose --env-file .env.prod.example -f docker-compose.prod.yml config --quiet

@@ -76,7 +76,7 @@ Feature tests use SQLite in memory for isolation. The local browser submission w
 
 ## Production: cyrusmanatad.com
 
-Production uses Next.js, PHP-FPM and NGINX in `docker-compose.prod.yml`. It joins Bentadoor’s existing Docker network and PostgreSQL **database**, using an isolated `brandsite` schema and restricted `brandsite_app` login. No additional database server, database, or PostgreSQL volume is created. Local `compose.yaml` remains independent.
+Production uses Next.js, PHP-FPM and NGINX in `docker-compose.prod.yml`. It joins Bentadoor’s existing Docker network and PostgreSQL **database**, using an isolated `brandsite` schema and restricted `brandsite_user` login. No additional database server, database, or PostgreSQL volume is created. Local `compose.yaml` remains independent.
 
 ### One-time database preparation
 
@@ -89,18 +89,18 @@ docker exec -it bentadoor-postgres psql -U EXISTING_ADMIN -d EXISTING_DATABASE
 Inside `psql`:
 
 ```sql
-CREATE ROLE brandsite_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
-\password brandsite_app
-CREATE SCHEMA brandsite AUTHORIZATION brandsite_app;
-ALTER ROLE brandsite_app SET search_path TO brandsite;
+CREATE ROLE brandsite_user LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+\password brandsite_user
+CREATE SCHEMA brandsite AUTHORIZATION brandsite_user;
+ALTER ROLE brandsite_user SET search_path TO brandsite;
 ```
 
-The password command prompts securely. The role must be able to connect to the existing database; if CONNECT was revoked from PUBLIC, grant CONNECT on that database to `brandsite_app`. Do not grant access to Bentadoor’s `public` tables. `production:verify-database` blocks deployment if the app role has administrator privileges or public-table access. Existing grants through PUBLIC or inherited roles also count; review any failures before changing shared permissions.
+The password command prompts securely. The role must be able to connect to the existing database; if CONNECT was revoked from PUBLIC, grant CONNECT on that database to `brandsite_user`. Do not grant access to Bentadoor’s `public` tables. `production:verify-database` blocks deployment if the app role has administrator privileges or public-table access. Existing grants through PUBLIC or inherited roles also count; review any failures before changing shared permissions.
 
 ### VPS setup
 
-1. Clone this repository into `/opt/brandsite`, owned by the SSH deployment user. The VPS needs Docker Engine, Compose v2, Git, and enough memory for the Next.js image build. Configure a read-only GitHub deploy key if the repository is private.
-2. Copy `.env.prod.example` to `.env.prod` and set mode `600`. Set `DB_DATABASE` to the **same name Bentadoor uses**, `DB_USERNAME=brandsite_app`, and the new role’s password. Keep `SITE_URL=https://cyrusmanatad.com`. Use single-quoted dotenv values if a password contains `$` or `#`.
+1. Clone this repository into `/opt/brandsite`, owned by the SSH deployment user. The VPS needs Docker Engine, Compose v2 or newer, Git, Python 3, curl, util-linux (flock), tar, and disk/memory headroom for image pulls and runtime. Images are built on GitHub runners. Configure a read-only GitHub deploy key if the repository is private.
+2. Copy `.env.prod.example` to `.env.prod` and set mode `600`. Set `DB_DATABASE` to the **same name Bentadoor uses**, `DB_USERNAME=brandsite_user`, and the new role’s password. Keep `SITE_URL=https://cyrusmanatad.com`. Use single-quoted dotenv values if a password contains `$` or `#`.
 3. Confirm the shared network name with `docker inspect bentadoor-postgres --format '{{json .NetworkSettings.Networks}}'`. Set `BENTADOOR_NETWORK` accordingly; its default assumes Bentadoor’s project/network names. PostgreSQL and the existing HTTPS edge proxy must both join this network.
 4. Generate a permanent application key locally with `php artisan key:generate --show` from `backend/`, then copy it directly into the VPS environment file. Never commit or print it in deployment logs. Do not rotate it on every release.
 5. Point the domain’s DNS at the VPS and add a TLS virtual host to the existing edge proxy. Keep Bentadoor’s virtual host intact. Proxy Brandsite to `brandsite-nginx:80`; port 8080 is the internal Laravel gateway and must not be publicly forwarded. This Compose file publishes no host ports.
@@ -128,34 +128,93 @@ This DNS resolver example assumes the edge is a Docker container on the shared n
 
 The workflows follow Bentadoor’s release/SSH process. Configure repository secrets `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, and `VPS_KNOWN_HOSTS` (a verified SSH host-key entry), plus the GitHub `production` environment. If environment approvals are enabled, approve the deployment there. Production app/database credentials stay exclusively in the VPS `.env.prod`.
 
-Publish a GitHub release or run **Deploy Production** manually with a release tag. CI checks PHP tests against a disposable PostgreSQL database with a pre-existing public table, frontend lint/build/types, and Compose configuration. Deployment checks the validated commit, builds images before stopping Brandsite ingress, verifies database permissions, backs up only `brandsite` and its storage, migrates, starts containers, and checks internal and public HTTP responses. Bentadoor containers are never stopped. PHP file modes are normalized in the image and runtime storage permissions are repaired at startup.
+Publish a **new** GitHub release containing the migrated workflow or run **Deploy Production** with that new tag. Do not retag `v1.0.0` or rerun its old server-build workflow. A manual run uses the workflow from the selected Actions branch/ref, while its tag input selects the application commit; use a migration-capable workflow and a migration-capable tag.
 
-For an initial manual startup after the same preparation:
+The workflow resolves the tag once, validates that commit, builds backend/frontend on GitHub with separate Buildx caches, and tests the loaded images on a disposable PostgreSQL network. Release validation uses Docker's Next.js build, plus lint, generated route types and TypeScript checks; normal push/PR CI retains its standalone build. PR jobs never publish or use production credentials. The image job alone has `packages: write` and publishes the exact tested images using `GITHUB_TOKEN`. Both digest outputs must exist before the production-gated SSH job begins.
+
+Target platform defaults to `linux/amd64`, confirmed by VPS `uname -m` on 2026-10-05. `PRODUCTION_PLATFORM` may explicitly select that value. Other architectures require a matching smoke-test runner before changing this workflow. Source/revision labels link packages to `cyrusmanatad/brandsite`; package names are `ghcr.io/cyrusmanatad/brandsite-backend` and `ghcr.io/cyrusmanatad/brandsite-frontend`. Keep both packages private and verify repository/package permissions after their first publication.
+
+### Private GHCR access
+
+As the VPS deployment user, log in with a classic PAT having only `read:packages`, from an account with read access to both private packages. GitHub SSH keys do not provide registry access. Follow [GitHub's Container registry authentication guide](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry), including organization SSO authorization if applicable.
+
+```bash
+read -rsp 'GHCR read token: ' ghcr_read_token
+printf '\n'
+printf '%s' "$ghcr_read_token" | docker login ghcr.io --username cyrusmanatad --password-stdin
+unset ghcr_read_token
+chmod 700 ~/.docker
+chmod 600 ~/.docker/config.json
+```
+
+Use an appropriate credential helper if available; Docker otherwise stores reusable credentials in this private configuration. Never commit the token, paste it into Actions logs, or put it in command arguments. Renew an expiring token, repeat login as the same deployment user, and test pulls of both digest references before revoking the old token. A rejected/expired login fails deployment during pull, before ingress stops.
+
+### Digest deployment and release records
+
+`.env.prod` holds permanent application settings. Required `BACKEND_IMAGE` and `FRONTEND_IMAGE` digest references are kept separately in ignored `.env.images`. Production Compose contains no build definitions or build fallback. The remote deployment validates the tag/SHA/digest formats, clean checkout, private environment mode, permanent key, dedicated role, platform, image revision labels and disk space. It pulls all required images before downtime and bypasses the storage-repair entrypoint during the early database check.
+
+Only Brandsite NGINX stops for schema/storage backups. Migration runs against the selected backend; startup uses `up --no-build --pull never`. Internal HTTP, database isolation, migration status, running image identities, public pages and a non-writing inquiry validation request must pass before recording success. Bentadoor services are not stopped.
+
+Private `releases/` contains pending image selections, timestamped successful manifests, matching `.images` files, `current`, and previous selections. Successful manifests record the commit, both digests, timestamp and backup path. `.env.images` and `releases/current` are replaced only after verification; first deployment has no previous successful manifest. Backups and manifests are retained without automatic pruning.
+
+For manual diagnosis after a verified deployment:
 
 ```bash
 cd /opt/brandsite
-docker compose --env-file .env.prod -f docker-compose.prod.yml build
-docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm brandsite-backend php artisan production:verify-database
-docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm brandsite-backend php artisan migrate --force
-docker compose --env-file .env.prod -f docker-compose.prod.yml up -d brandsite-backend brandsite-frontend brandsite-nginx
+docker compose --env-file .env.prod --env-file .env.images -f docker-compose.prod.yml config --quiet
+docker compose --env-file .env.prod --env-file .env.images -f docker-compose.prod.yml ps -a
 ```
+
+For first launch, use the new release workflow; do not improvise a server build. Pending files let you inspect the exact attempted image selection after an interrupted deployment. If SSH disconnects, check whether the deployment lock is still held and whether `releases/current` records the intended commit before retrying. The GitHub completion marker is required even if the remote process succeeded after a disconnect. Preflight failures restore the previous checkout; failures after ingress stops leave recovery to the operator and never automatically reverse migrations or overwrite the database.
+
+### Application image rollback
+
+Choose a previously successful manifest and its matching `.images` file. Confirm migrations are backward compatible with that release before reopening ingress. First launch has no application rollback target. Restore the manifest's exact commit so mounted NGINX configuration matches the selected images. Do not use mutable tags or the legacy build-based Compose revision.
+
+```bash
+cd /opt/brandsite
+# Replace SELECTED with the timestamped successful manifest basename.
+rollback_commit=$(sed -n 's/^COMMIT=//p' releases/SELECTED)
+[[ "$rollback_commit" =~ ^[a-f0-9]{40}$ ]] || exit 1
+git checkout --detach "$rollback_commit"
+rollback_compose=(docker compose --env-file .env.prod --env-file releases/SELECTED.images -f docker-compose.prod.yml)
+"${rollback_compose[@]}" config --quiet
+"${rollback_compose[@]}" --profile tools pull --policy always
+"${rollback_compose[@]}" stop brandsite-nginx
+"${rollback_compose[@]}" run --rm --no-deps -T brandsite-backend php artisan optimize:clear --no-interaction
+"${rollback_compose[@]}" up -d --no-build --pull never --force-recreate brandsite-backend brandsite-frontend brandsite-nginx
+```
+
+Repeat the deployment script's database, running-image and internal/public HTTP checks before copying the selected `.images` file to `.env.images` and recording a new verified current manifest. Schema recovery is a separate decision; use the scoped procedure below if application rollback cannot safely use the migrated database.
 
 ### Backups and recovery
 
 Each workflow saves private pre-migration `.dump` and `.storage.tgz` files under `/opt/brandsite/backups`. Copy backups to secure off-server storage and establish retention; deployment does not prune them. A shared database means PostgreSQL availability and disk capacity affect both applications.
 
-A failed migration leaves Brandsite ingress stopped for investigation. Inspect `docker compose --env-file .env.prod -f docker-compose.prod.yml ps -a` and restricted server logs. Do not restore Bentadoor’s whole database to roll back Brandsite. To restore a selected Brandsite backup, stop **only Brandsite’s** nginx/frontend/backend, then restore using its dedicated role. Recreating the schema requires temporary CREATE permission on the existing database: have the database administrator grant `CREATE ON DATABASE EXISTING_DATABASE TO brandsite_app` for the recovery, then revoke it immediately afterward. The role retains no privileges on Bentadoor's public tables. If newer migrations introduced objects absent from the backup, have the administrator recreate **only** the `brandsite` schema before restoring; do not remove `public`.
+A failed migration leaves Brandsite ingress stopped for investigation. Inspect `docker compose --env-file .env.prod -f docker-compose.prod.yml ps -a` and restricted server logs. Do not restore Bentadoor’s whole database to roll back Brandsite. To restore a selected Brandsite backup, stop **only Brandsite’s** nginx/frontend/backend, then restore using its dedicated role. Recreating the schema requires temporary CREATE permission on the existing database: have the database administrator grant `CREATE ON DATABASE EXISTING_DATABASE TO brandsite_user` for the recovery, then revoke it immediately afterward. The role retains no privileges on Bentadoor's public tables. If newer migrations introduced objects absent from the backup, have the administrator recreate **only** the `brandsite` schema before restoring; do not remove `public`.
 
 ```bash
-docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm --no-deps -T database-tools sh -c 'exec pg_restore --dbname="$PGDATABASE" --exit-on-error --clean --if-exists --no-owner --no-privileges' < backups/SELECTED.dump
+docker compose --env-file .env.prod --env-file .env.images -f docker-compose.prod.yml run --rm --no-deps -T database-tools sh -c 'exec pg_restore --dbname="$PGDATABASE" --exit-on-error --clean --if-exists --no-owner --no-privileges' < backups/SELECTED.dump
 ```
 
-Restore the matching storage archive using the matching release's backend image:
+Restore the matching storage archive using the matching release's backend image. In these recovery commands, replace `--env-file .env.images` with the selected successful `releases/SELECTED.images` file when restoring another release. For a failed first deployment, use its `releases/pending.*` selection because `.env.images` does not exist yet. Verify the selection matches the backup before importing:
 
 ```bash
-docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm --no-deps -T brandsite-backend tar -C /var/www/html/storage -xzf - < backups/SELECTED.dump.storage.tgz
+docker compose --env-file .env.prod --env-file .env.images -f docker-compose.prod.yml run --rm --no-deps -T brandsite-backend tar -C /var/www/html/storage -xzf - < backups/SELECTED.dump.storage.tgz
 ```
 
-Check out and build the matching application release, clear stale Laravel runtime caches with `php artisan optimize:clear` through the backend container, then restart the three services. Never run `migrate:fresh`, seeders, or PHPUnit against production. Test recovery in a disposable database before relying on the backups.
+Check out the matching application release and select its retained image digests, clear stale Laravel runtime caches with `php artisan optimize:clear` through the backend container, then restart the three services with `up --no-build --pull never`. Never run `migrate:fresh`, seeders, or PHPUnit against production. Test recovery in a disposable database before relying on the backups.
 
-The production configuration is prepared; deployment, DNS/TLS, database provisioning and GitHub secrets still require server/account setup. Owner inquiry notifications and an authenticated management interface remain future work. Confirm public contact details and the privacy notice before launching.
+The pull-only migration is implemented locally. Image publication, private pull access and an observed live deployment are pending. Cyrus created the restricted brandsite_user role and its brandsite schema in bentador_db, and corrected the production database name. Read-only verification confirmed the configured role/password authenticate in bentador_db, resolve to brandsite and have no administrator privileges or public-table access. GHCR login and root-domain edge blocks were confirmed after Cyrus configured them; the existing Cloudflare Origin certificate covers the root domain and wildcard. Public HTTPS currently returns 502 while Brandsite containers are absent; the first deployment must verify successful application responses and actual private-image pulls. Owner inquiry notifications and an authenticated management interface remain future work. Confirm public contact details and the privacy notice before launching.
+
+Migration verification commands (from the repository root):
+
+```bash
+bash -n .github/scripts/deploy-remote.sh .github/scripts/smoke-images.sh
+python3 .github/scripts/test-deployment.py
+actionlint .github/workflows/ci.yml .github/workflows/deploy.yml
+# Provide local image tags built from the production Dockerfiles, never live credentials.
+BACKEND_IMAGE=YOUR_LOCAL_BACKEND FRONTEND_IMAGE=YOUR_LOCAL_FRONTEND bash .github/scripts/smoke-images.sh
+```
+
+Smoke tests create and remove only uniquely named disposable networks, volumes, containers and synthetic inquiries. They exercise schema/storage recovery with temporary CREATE permission, revoke it afterward and confirm the unrelated public-table marker survives. Set `PREVIOUS_BACKEND_IMAGE` and `PREVIOUS_FRONTEND_IMAGE` to a retained local pair to rehearse subsequent image selection and rollback while preserving the inquiry and public fixture. Buildx cache setup follows [Docker's GitHub Actions cache guidance](https://docs.docker.com/build/ci/github-actions/cache/).
