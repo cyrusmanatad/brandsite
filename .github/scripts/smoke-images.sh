@@ -34,12 +34,23 @@ services:
       - "127.0.0.1::80"
 EOF
 compose=(docker compose -p "$project" --env-file "$workspace/env" -f docker-compose.prod.yml -f "$workspace/override.yml")
+# Fresh runners need infrastructure images; keep loaded app artifacts untouched.
+"${compose[@]}" --profile tools pull --policy missing brandsite-nginx database-tools
 docker network create "$network" >/dev/null
 docker run -d --name "$postgres" --network "$network" -e POSTGRES_DB=brandsite_smoke -e POSTGRES_PASSWORD=smoke-admin-password postgres:16-alpine >/dev/null
-for attempt in {1..30}; do
-  if docker exec "$postgres" pg_isready -U postgres -d brandsite_smoke >/dev/null 2>&1; then break; fi
+# The initialization server accepts Unix-socket requests before its final restart.
+postgres_ready=false
+for attempt in {1..60}; do
+  if docker exec "$postgres" pg_isready -h 127.0.0.1 -U postgres -d brandsite_smoke >/dev/null 2>&1; then
+    postgres_ready=true
+    break
+  fi
   sleep 1
 done
+if [ "$postgres_ready" != true ]; then
+  echo 'Disposable PostgreSQL did not become ready within 60 seconds.' >&2
+  exit 1
+fi
 docker exec -i "$postgres" psql -U postgres -d brandsite_smoke -v ON_ERROR_STOP=1 <<'SQL'
 CREATE ROLE brandsite_app LOGIN PASSWORD 'smoke-only-password';
 CREATE SCHEMA brandsite AUTHORIZATION brandsite_app;

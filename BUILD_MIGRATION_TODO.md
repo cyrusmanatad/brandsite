@@ -1,6 +1,6 @@
 # TODO: Move production builds to GitHub Actions
 
-Status: migration implemented locally; disposable verification passed; registry provisioning and live cutover pending. Updated: 2026-10-05.
+Status: v1.0.1 validation/image builds passed; hosted smoke test failed before publication/deploy; infrastructure-image pull/readiness fixes verified on a fresh isolated Docker daemon. Updated: 2026-10-05.
 
 ## Goal and current situation
 
@@ -121,3 +121,7 @@ Completed checkboxes describe implemented/local-tested behavior, not a successfu
 Inspect the current migration diff and the findings above. Finish registry/VPS prerequisites and hosted validation before a production attempt. Do not rerun the old v1.0.0 server-build workflow or move that tag. Local implementation is ready for review; image publication, production deploy and server configuration changes have not occurred.
 
 Database follow-up complete: brandsite_user authenticates in bentador_db with the configured password and resolves to brandsite, with no administrator or public-table access. Local role defaults/documentation are updated; deployment accepts the configured role and verifies its privileges rather than requiring the old role name.
+
+Hosted v1.0.1 run 37324963858: backend/frontend validation and both image builds passed. Smoke startup failed with missing nginx:alpine because up --pull never assumed a cached infrastructure image. The fix explicitly pulls only brandsite-nginx and database-tools before testing, preserving the loaded app images. A fresh isolated daemon also exposed a PostgreSQL initialization-server race; readiness now requires the final TCP listener and an explicit timeout. Publication and deploy jobs were skipped. Merge the fix and use a new tag such as v1.0.2, leaving v1.0.1 unchanged.
+
+Follow-up verification passed on a fresh Docker-in-Docker daemon with no cached nginx:alpine image: explicit infrastructure pulls, final TCP PostgreSQL readiness, migrations, HTTP/static assets, invalid/valid inquiries and scoped schema/storage recovery. Temporary test containers, networks and volumes were removed. Bash/actionlint checks also passed.
