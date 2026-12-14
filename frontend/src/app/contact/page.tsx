@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
 import { InquiryForm } from "@/components/inquiry-form";
 import { PageIntro } from "@/components/site";
+import { Container, textLink } from "@/components/ui";
 import { email } from "@/lib/content";
+
 export const metadata: Metadata = {
-  title: "Discuss Your Project",
+  title: "Let’s Talk",
   description:
     "Tell Cyrus about your business website or custom application project. Start with your goals, current workflow, and what you want to improve.",
 };
+
+const nextSteps = [
+  "We talk about your goals and how things work today.",
+  "I suggest a practical approach.",
+  "You receive a written scope and quote before any work starts.",
+];
 
 export default async function Contact({
   searchParams,
@@ -21,50 +29,55 @@ export default async function Contact({
     : "";
   return (
     <>
-      <PageIntro
-        eyebrow="Start a conversation"
-        title="Tell me what you have in mind."
-      >
-        <p className="tablet:text-justify">
-          You don’t need a technical brief. Tell me about your business and what
-          you’d like to improve.
+      <PageIntro title="Tell me a little about your business">
+        <p>
+          You don’t need a technical brief. A few sentences about your business
+          and what you’d like to improve is enough. I’ll read it myself and
+          reply by email.
         </p>
       </PageIntro>
-      <section className="mx-auto w-[min(1240px,calc(100%-96px))] compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)] grid grid-cols-[0.8fr_1.2fr] items-start gap-20 compact:gap-10 tablet:grid-cols-1 tablet:gap-6 pt-0 pb-24 tablet:pt-0 tablet:pb-16">
-        <aside className="[&>h2]:mb-6 [&>h2]:text-[2rem]">
-          <h2>
-            Let’s find a practical
-            <br />
-            starting point.
+      <Container className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-[clamp(28px,6vw,88px)] pb-[var(--section)] tablet:grid-cols-1">
+        <aside aria-labelledby="next-title">
+          <h2 id="next-title" className="mb-5 text-[1.75rem] leading-[1.2]">
+            What happens next
           </h2>
-          <p className="tablet:text-justify">
-            I’ll review your inquiry and follow up to understand the scope. We
-            can discuss a website, a business application, or improvements to
-            your existing setup.
-          </p>
-          <div className="my-8 border-y border-line py-6 [&>p]:mt-6 [&>p]:mb-[0.4rem] [&>p:first-child]:mt-0 [&>a]:text-[0.9375rem] [&>a]:[overflow-wrap:anywhere]">
-            <p className="mb-[1.3rem] text-[0.875rem] font-semibold tracking-[0.06em] text-accent">
-              Prefer to email?
-            </p>
-            <a href={`mailto:${email}`}>{email}</a>
-            <p className="mb-[1.3rem] text-[0.875rem] font-semibold tracking-[0.06em] text-accent">
-              Or give me a call
-            </p>
-            <a href="tel:+639970685424">+63 997 068 5424</a>
-          </div>
-          <div>
-            <h3 className="mb-4 text-left font-display text-[1.25rem] leading-[1.35] tracking-[-0.025em]">
-              What happens next
-            </h3>
-            <ul className="list-outside list-disc space-y-2 pl-5 text-left text-[0.9375rem] text-muted marker:text-accent">
-              <li>We discuss your goals and current workflow.</li>
-              <li>I outline a suggested approach.</li>
-              <li>You receive a scope and quote before we begin.</li>
-            </ul>
-          </div>
+          <ol className="mb-8">
+            {nextSteps.map((step, index) => (
+              <li
+                key={step}
+                className="grid grid-cols-[44px_1fr] items-start gap-x-4 border-t border-line py-3.5 last:border-b"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-9 place-items-center rounded-full bg-sage font-display text-navy"
+                >
+                  {index + 1}
+                </span>
+                <span className="pt-1 font-medium">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <dl className="space-y-4 text-[1rem]">
+            <div>
+              <dt className="text-bark">Prefer email?</dt>
+              <dd className="[overflow-wrap:anywhere]">
+                <a className={textLink} href={`mailto:${email}`}>
+                  {email}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-bark">Or call</dt>
+              <dd>
+                <a className={textLink} href="tel:+639970685424">
+                  +63 997 068 5424
+                </a>
+              </dd>
+            </div>
+          </dl>
         </aside>
         <InquiryForm initialService={selected} />
-      </section>
+      </Container>
     </>
   );
 }

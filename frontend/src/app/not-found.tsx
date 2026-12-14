@@ -1,22 +1,19 @@
-import Link from "next/link";
+import { ButtonLink, Container } from "@/components/ui";
+
 export default function NotFound() {
   return (
-    <section className="mx-auto w-[min(1240px,calc(100%-96px))] compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)] pt-20 pb-16 tablet:pt-12 tablet:pb-10 [&>h1]:mb-[1.6rem] [&>h1]:max-w-[1050px] [&>h1]:text-[clamp(3rem,5.5vw,5.5rem)] tablet:[&>h1]:text-[clamp(2.8rem,8vw,4.5rem)]">
-      <p className="mb-[1.3rem] text-[0.875rem] font-semibold tracking-[0.06em] text-accent">
-        Page not found
+    <Container className="pt-[clamp(48px,8vw,104px)] pb-[var(--section)]">
+      <h1 className="mb-6 max-w-[16ch]">This page isn’t here.</h1>
+      <p className="mb-8 max-w-[34em] text-[1.1875rem]">
+        The link may be old, or the page may have moved. You can head back to
+        the homepage or see what I’ve built.
       </p>
-      <h1>
-        Let’s get you
-        <br />
-        back on track.
-      </h1>
-      <p>The page you’re looking for isn’t here.</p>
-      <Link
-        href="/"
-        className="inline-flex cursor-pointer items-center justify-center rounded-[5px] border px-6 py-[0.95rem] text-center text-[0.9375rem] font-semibold transition-colors duration-200 disabled:cursor-wait disabled:opacity-65 border-accent bg-accent text-white hover:border-[#1035b6] hover:bg-[#1035b6]"
-      >
-        Back to home
-      </Link>
-    </section>
+      <div className="flex flex-wrap gap-4">
+        <ButtonLink href="/">Back to the homepage</ButtonLink>
+        <ButtonLink href="/work" variant="outline">
+          See my work
+        </ButtonLink>
+      </div>
+    </Container>
   );
 }

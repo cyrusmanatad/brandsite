@@ -1,42 +1,83 @@
 export const email = "cyrusmanatad227@gmail.com";
+export const tagline = "Websites and business systems";
 
 export const services = [
   {
     number: "01",
-    title: "A website that works for your business.",
+    slug: "website",
+    title: "A website people can find and use",
     short: "Business websites",
     description:
-      "Give customers a clear picture of what you offer, where to find you, and how to get in touch.",
+      "Customers can see what you offer, where to find you, and how to reach you, from their phone or computer.",
     items: [
       "Service pages, menus, and product information",
       "Mobile-friendly layouts and inquiry forms",
       "Location, opening hours, and contact details",
       "Launch support and optional maintenance",
     ],
-    audience: "For caterers, shops, and local service businesses.",
+    audience: "Suits caterers, shops, and local service businesses.",
+    summary:
+      "Service pages or menus, mobile-friendly inquiry forms, location and opening hours, and launch support.",
+    action: "Talk about a website",
   },
   {
     number: "02",
-    title: "Your daily operations, in one place.",
+    slug: "application",
+    title: "A system for the work behind the counter",
     short: "Custom business applications",
     description:
-      "Bring sales, stock, orders, or bookings into a system designed around the way your team actually works.",
+      "Sales, stock, orders, or bookings kept in one place, set up around the way your team already works.",
     items: [
       "Inventory and stock movement tracking",
       "Sales recording and owner dashboards",
       "Order, booking, and balance tracking",
-      "Staff access and integrations with existing tools",
+      "Staff access and connections to tools you already use",
     ],
-    audience: "For store owners, vendors, and growing teams.",
+    audience: "Suits store owners, vendors, and growing teams.",
+    summary:
+      "Stock tracking, sales recording, owner dashboards, order and booking balances, and staff access.",
+    action: "Talk about an application",
   },
-];
+] as const;
 
-export const projects = [
+export type Project = {
+  slug: string;
+  name: string;
+  type: "Professional project" | "Personal project" | "Co-built product";
+  image: string;
+  /* A phone-width capture of the live site, shown beside the desktop view. */
+  mobileImage?: string;
+  description: string;
+  detail: string;
+  capabilities: string[];
+  stack: string;
+  url: string;
+};
+
+export const projects: Project[] = [
+  {
+    slug: "weavdash",
+    name: "WeavDash",
+    type: "Co-built product",
+    image: "/images/weavdash-pipeline.jpg",
+    description:
+      "A pipeline for content creators to find, pitch, onboard, and keep brand partners.",
+    detail:
+      "WeavDash is a SaaS product I am building with a partner and is currently in development. I lead the full-stack development. Creators track each brand lead across a pipeline board, with next-action reminders, activity history, outreach templates, and onboarding requests that brands complete themselves.",
+    capabilities: [
+      "Leads pipeline with stage changes",
+      "Reminders and activity history",
+      "Brand onboarding requests",
+    ],
+    stack: "Laravel · Vue · TypeScript · PostgreSQL",
+    url: "",
+  },
   {
     slug: "gynepro",
     name: "GynePro",
     type: "Professional project",
-    image: "/images/gynepro.jpg",
+    image: "/images/gynepro-desktop.jpg",
+    mobileImage: "/images/gynepro-mobile.jpg",
     description:
       "A corporate brand website presenting GynePro products and brand information.",
     detail:
@@ -53,7 +94,8 @@ export const projects = [
     slug: "phcare",
     name: "pH Care",
     type: "Professional project",
-    image: "/images/phcare.jpg",
+    image: "/images/phcare-desktop.jpg",
+    mobileImage: "/images/phcare-mobile.jpg",
     description:
       "A corporate website showcasing pH Care products and brand content.",
     detail:
@@ -70,7 +112,8 @@ export const projects = [
     slug: "lactezin",
     name: "Lactezin",
     type: "Professional project",
-    image: "/images/lactezin.jpg",
+    image: "/images/lactezin-desktop.jpg",
+    mobileImage: "/images/lactezin-mobile.jpg",
     description:
       "A corporate brand website presenting Lactezin product and brand information.",
     detail:
@@ -87,7 +130,8 @@ export const projects = [
     slug: "fortima",
     name: "Fortima",
     type: "Professional project",
-    image: "/images/fortima.jpg",
+    image: "/images/fortima-desktop.jpg",
+    mobileImage: "/images/fortima-mobile.jpg",
     description:
       "A corporate website bringing Fortima products and brand content together.",
     detail:
@@ -139,19 +183,19 @@ export const projects = [
 export const steps = [
   {
     title: "Understand your business",
-    text: "We look at your current tools, daily tasks, and the problem you want to solve.",
+    text: "First, I’ll ask how things work today: your tools, your daily tasks, and the problem you want to solve.",
   },
   {
     title: "Agree on a clear scope",
-    text: "You receive a proposal with deliverables, a timeline, and the project cost before development begins.",
+    text: "Then I’ll send a written proposal with what’s included, a timeline, and the cost, before any work starts.",
   },
   {
     title: "Build and review together",
-    text: "You see the work as it develops, with checkpoints for feedback and testing.",
+    text: "As I build, you’ll see the work at regular checkpoints and tell me what to change.",
   },
   {
-    title: "Launch with confidence",
-    text: "We test the final result, prepare the launch, and walk through how to use it.",
+    title: "Launch and hand over",
+    text: "We test everything, launch it, and I walk you through how to use it.",
   },
 ];
 
@@ -180,5 +224,92 @@ export const faqs = [
     question: "Do you build inventory systems for stores?",
     answer:
       "Yes. We start by understanding how you receive stock, record sales, handle returns, and check totals. Features such as units, customer credit, or multiple locations are scoped around your actual workflow.",
+  },
+];
+
+export type ServiceValue = "website" | "application" | "maintenance" | "unsure";
+
+/* Homepage problem picker. Approaches, not promises. */
+export const problems: {
+  id: string;
+  label: string;
+  kind: string;
+  title: string;
+  look: string;
+  build: string;
+  service: ServiceValue;
+  message: string;
+}[] = [
+  {
+    id: "find",
+    label: "Customers can’t easily find us online",
+    kind: "A business website",
+    title: "Make it easy for customers to find you and get in touch.",
+    look: "How customers currently hear about you, what they usually ask before buying or booking, and what information they struggle to find.",
+    build:
+      "A mobile-friendly website with your services or menu, location and opening hours, and a simple way to send an inquiry.",
+    service: "website",
+    message:
+      "Customers can’t easily find us online. I’d like to talk about a website.",
+  },
+  {
+    id: "inquiries",
+    label: "Inquiries come in through too many places",
+    kind: "A website, possibly with a simple inquiry system",
+    title: "Bring customer questions into one place you can check.",
+    look: "Where inquiries arrive today (calls, chat, social media, walk-ins) and what details you always need to ask for.",
+    build:
+      "An inquiry form that asks for the right details up front, and if it helps, a simple list where you can see and follow up on each request.",
+    service: "website",
+    message:
+      "Inquiries come in through too many places. I’d like one place to see and answer them.",
+  },
+  {
+    id: "stock",
+    label: "Stock is hard to keep track of",
+    kind: "A business application",
+    title: "Know what you have, what came in, and what went out.",
+    look: "How stock arrives, how you count it, what units you sell in, and how returns or spoilage are handled today.",
+    build:
+      "A simple inventory system for recording deliveries and stock movement, with a clear view of what’s running low.",
+    service: "application",
+    message:
+      "Stock is hard to keep track of. I’d like to talk about an inventory system.",
+  },
+  {
+    id: "sales",
+    label: "Sales are recorded in different places",
+    kind: "A business application",
+    title: "Record sales one way, and see the totals without adding them up.",
+    look: "How sales are recorded now, who records them, and which totals you check at the end of the day or month.",
+    build:
+      "A sales recording tool your staff can use, with an owner view that shows the totals you care about.",
+    service: "application",
+    message:
+      "Our sales are recorded in different places. I’d like to bring them together.",
+  },
+  {
+    id: "orders",
+    label: "Orders or bookings get missed",
+    kind: "A business application",
+    title: "See every order or booking, its date, and what’s still unpaid.",
+    look: "How orders or bookings come in, what you need to prepare for each one, and how deposits and balances are tracked.",
+    build:
+      "An order or booking tracker with dates, status, and balances, so nothing depends on memory or a scattered chat thread.",
+    service: "application",
+    message:
+      "Orders or bookings sometimes get missed. I’d like a better way to track them.",
+  },
+  {
+    id: "unsure",
+    label: "I’m not sure yet",
+    kind: "A conversation first",
+    title:
+      "Tell me what a normal week looks like, and we’ll work it out together.",
+    look: "What takes the most time, what tends to go wrong, and what you’d change first if you could.",
+    build:
+      "That depends on what we find. It might be a website, a small application, an improvement to something you already use, or nothing new at all.",
+    service: "unsure",
+    message: "I’m not sure yet what I need. I’d like your advice.",
   },
 ];

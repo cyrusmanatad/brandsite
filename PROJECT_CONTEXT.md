@@ -1,6 +1,6 @@
 # Project context: Cyrus Manatad brandsite
 
-Last updated: 2026-10-05. This document preserves the user's confirmed requirements and the implemented state for future Codex sessions.
+Last updated: 2026-12-14. This document preserves the user's confirmed requirements and the implemented state for future Codex sessions.
 
 ## Purpose and audience
 
@@ -36,36 +36,40 @@ Use the correct names and slugs above even when a message informally spells Lact
 
 ## Approved visual direction and behavior
 
-- Overall: a realistic, polished corporate service website, with clear project evidence and useful business-focused copy. Cyrus particularly liked the navy homepage hero and the corporate project detail heroes.
-- Fonts: Lora for all headings, Inter for paragraphs, lists, controls, and other body text. The brand name uses Inter as part of the logo design.
-- Styling: Tailwind CSS 4 is the default. Global CSS is limited to imports, theme tokens, responsive variants, base typography, and accessibility. Do not rebuild a large stylesheet of page/component selectors.
-- Palette: navy `#101d35`, accent blue `#1947e5`, ink `#152033`, muted `#526075`, line `#dce1eb`, wash `#f3f5fa`, white. Light blue highlights support the navy sections.
-- Navigation: normal position at the top; hides when scrolling down and reappears when scrolling up. The user explicitly reversed an earlier request for always-sticky navigation. Preserve the menu, focus behavior, hidden-header inert state, and layout spacer.
-- Logo: the first concept from the supplied `your-business-online.png`: a rounded navy square with white lowercase `cm` and a blue dot, beside `Cyrus Manatad` and `Your Business, Online.` A shared code component renders it in the header and with inverse colors in the footer; the SVG browser icon matches it.
-- Homepage hero: fixed headline and calls to action, with a manually controlled corporate project carousel on the right. Order: GynePro, pH Care, Lactezin, Fortima. Preserve arrows, direct selectors, keyboard navigation, mobile swipe, screen-reader announcements, and reduced-motion behavior. It does not auto-advance.
-- Homepage Selected Work: deliberately features GynePro and the personal vendor platform. The `/work` page shows all six projects. The four-project hero carousel and two-project featured section serve different purposes.
-- Project cards: fade the bottom of each thumbnail and overlap it with the description panel, whose upper background also fades. Preserve these transitions, project links, descriptions, and professional/personal labels.
-- Technology names were removed from project cards at the user's request. Recorded stack details remain on project detail pages.
-- Corporate detail pages: GynePro, pH Care, Lactezin, and Fortima share the expanded navy hero, contribution, website experience, development foundation, and relevance content. The vendor platform also has an expanded story. The trading dashboard uses the simpler detail presentation.
-- About: the four body paragraphs beside the portrait are justified at all widths, with 24px bottom spacing and spacing below the heading.
-- Mobile: longer body paragraphs use justified alignment at the existing `tablet` breakpoint (800px and below). Keep short labels, headings, and controls appropriately aligned.
-- Contact: `What happens next` uses a visible unordered bullet list, a left-aligned Lora title, and consistent spacing/wrapped-line indentation.
-- Technology section: on BOTH homepage and `/work`. Based on the supplied `technology-section.png` reference: navy grid background, soft blue glows, translucent bordered panels, highlighted `I use.` heading text, and technology labels. Preserve the site's Lora/Inter typography and blue palette rather than copying the reference's cyan/purple colors or fonts. Panels sit in three aligned columns on desktop and stack on mobile.
-- Technology content: all 34 tools checked against the live portfolio on 2026-10-04, grouped into Frontend, Backend, and DevOps & Tools. Names are normalized (for example PostgreSQL, TypeScript, GitHub, cPanel, Vite, shadcn/ui). The authoritative list is `frontend/src/lib/technologies.ts`; do not invent expertise or assign every listed tool to every project.
-- Respect keyboard focus, skip link, semantic labels, mobile touch targets, reduced motion, and image dimensions/sizing.
+Concept C, "Personal development partner", was approved on 2026-12-13 and implemented on branch `feat/concept-c-redesign` (2026-12-14, not yet merged or released). It replaces the earlier navy corporate design, carousel, navy technology grid and justified mobile text. The reference mockup is `design-review/mockup/concepts/c/`, and the approved plan with decisions D1–D14 is `design-review/implementation-plan.md`.
 
-The two PNG design references were supplied during development and used for inspiration, not as runtime assets. They are absent from `public/images` at this handoff; the approved designs are preserved in source. Existing screenshots and the portrait remain local assets in `frontend/public/images`.
+- **Character:** warm and personal, led by Cyrus's portrait and first-person copy, with the problem picker as the one memorable element. Everything else stays quiet.
+- **Fonts:** Young Serif for headings (single weight 400, so never bold or synthesised), Figtree for body text and controls at 18px with 1.65 line height. Both come from `next/font/google`.
+- **Palette (Tailwind theme tokens):** oat `#F1EBE2` (page), oat-deep `#E8E0D4`, paper `#FBF8F3` (cards), sage `#DCE3D6` (alternate sections), ink `#23262B`, navy `#1F3157` (primary actions, picker, dark service card), marigold `#E8B04B` (selected states, underlines, list markers only, never text on oat), bark `#6B6258` (secondary text), line `#D6CDBF`. Radii: 28px panels, 18px cards, 10px controls.
+- **Styling:** Tailwind CSS 4. `globals.css` holds only tokens, variants, base typography and accessibility. Shared class strings and primitives (container, buttons, text links, section heads) live in `frontend/src/components/ui.tsx`. The `compact`, `tablet`, `phone` and `wide` variants remain. Where a custom variant would conflict with `max-sm:`, use `sm:tablet:`, because custom variants are emitted after the standard ones.
+- **Focus:** a navy outline with a marigold halo. Dark surfaces add the `on-dark` class to switch to a marigold outline.
+- **Navigation:** Services, Work, About, plus a "Let's talk" button. On the homepage the button jumps to the embedded form (`#contact`); elsewhere it goes to `/contact`. The hide-on-scroll header, inert hidden state, layout spacer, mobile menu with Escape, and body scroll lock are unchanged.
+- **Logo:** a navy rounded square with white `cm` and a marigold dot, beside "Cyrus Manatad" and the tagline "Websites and business systems" (the tagline is hidden at 420px and below). `icon.svg` matches it.
+- **Homepage order:** portrait hero, then the problem picker (navy), Things I've built, Two ways I can help (sage), How we'd work together, A note from me, the tools disclosure (closed), FAQ (sage, all five questions), and the inquiry form.
+- **Problem picker:** an ARIA radio group with roving tabindex and arrow, Home and End keys, plus a polite live result. Its content is `problems` in `content.ts`. "Talk about this" and the service panels' buttons pre-fill the homepage form's service, and pre-fill the message only when it is empty, through `inquiry-prefill.tsx`. Outside the homepage these links go to `/contact?service=…`.
+- **Featured work:** WeavDash (desktop board with an overlapping phone view; the phone view alone below 640px), then the vendor platform, then "Four corporate websites" with the employer attribution in its heading. Each corporate site is shown as a `DevicePair` (desktop capture with the phone capture overlapping its corner), in a grid that becomes a swipeable row below 640px. The trading app follows as a text link. The corporate images (`{gynepro,phcare,lactezin,fortima}-desktop.jpg` and `-mobile.jpg`) are captures of the live sites taken on 2026-12-14 with popups closed. Re-capture them if the sites change. `/work` lists all seven projects with the tools disclosure open.
+- **Inquiry form:** required fields have a red asterisk, explained by a note at the top of the form; optional fields carry no label.
+- **Detail pages:** an oat layout with a type, contribution and delivery summary, a screenshot, story sections, a sage "What this could mean for your business" panel, and an "At a glance" card. A project with an empty `url` shows "Not publicly launched yet" instead of a live link.
+- **Text alignment:** paragraphs are left-aligned at all widths. Justified text was removed.
+- **Mobile length:** the homepage at 390px must stay at or below 10,500px (10,494px at implementation). On phones, service lists collapse into a one-line summary, and the hero caption, the about facts, the vendor note, the corporate one-line descriptions and the contact reassurances are hidden because they repeat nearby copy (10,492px after the corporate redesign).
+- **Technology content:** all 34 tools, checked 2026-10-04, live in `frontend/src/lib/technologies.ts`. Don't invent expertise.
+- **Portrait:** `frontend/public/images/cyrus-portrait.jpg` is a crop that removes a sparkle watermark from the source photo. A clean original is preferred. The old `cyrus.png` is no longer referenced.
+- Respect keyboard focus, the skip link, semantic labels, 44px or larger touch targets, reduced motion, and image dimensions and sizing.
+
+**WeavDash attribution (confirmed):** a SaaS product Cyrus is co-building with a partner, currently in development. Cyrus leads the full-stack build (Laravel, Vue, TypeScript, Inertia, PostgreSQL with row-level security). Keep the partner unnamed and don't link to it (staging only). Screenshots show demo-account data and are captioned as demo data. The source is the local `~/weavdash` repository; limit claims to its README.
+
+**Live site:** on 2026-12-13, https://cyrusmanatad.com returned HTTP 200 with the previous design. That supersedes the 502 status recorded under the production sections below, but the deployment records there were not re-verified. Release the redesign as v1.1.0 only after the deployment pipeline has one clean run (D14).
 
 ## Where to make changes
 
 | Concern                                                   | Primary file(s), relative to the repository root                                                                                                                      |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Homepage layout and content                               | `frontend/src/app/page.tsx`                                                                                                                                           |
-| Hero carousel                                             | `frontend/src/components/corporate-project-carousel.tsx`                                                                                                              |
+| Problem picker, homepage form prefill, FAQ, UI primitives | `frontend/src/components/problem-picker.tsx`, `inquiry-prefill.tsx`, `faq.tsx`, `ui.tsx` (all under `frontend/src/components/`) |
 | Header/navigation                                         | `frontend/src/components/header.tsx`                                                                                                                                  |
 | Shared logo                                               | `frontend/src/components/brand.tsx`, `frontend/public/icon.svg`                                                                                                       |
 | Shared cards, footer, process, page intro, contact banner | `frontend/src/components/site.tsx`                                                                                                                                    |
-| Services, project records, FAQs, process, public email    | `frontend/src/lib/content.ts`                                                                                                                                         |
+| Services, projects, FAQs, process, picker content, email  | `frontend/src/lib/content.ts`                                                                                                                                         |
 | Featured project selection and expanded stories           | `frontend/src/lib/project-stories.ts`                                                                                                                                 |
 | Technology data and design                                | `frontend/src/lib/technologies.ts`, `frontend/src/components/technology-section.tsx`                                                                                  |
 | Work overview and detail template                         | `frontend/src/app/work/page.tsx`, `frontend/src/app/work/[slug]/page.tsx`                                                                                             |
@@ -96,7 +100,9 @@ Use README.md for complete setup. Local environment files already exist, are ign
 
 At the 2026-10-04 handoff, frontend build and lint passed. Browser checks verified the technology design on homepage/work at 1440, 1050, 800, 390, and 320px, including fonts, palette, all 34 technologies, aligned desktop panels, stacked mobile panels, and no horizontal overflow. Earlier checks covered the carousel, scroll-up navigation, responsive logo, paragraph alignment, and contact bullets. This is historical validation; verify relevant behavior again after future changes.
 
-The deployment build migration below is implemented locally with live cutover pending; no product feature change is pending. Owner notifications and an admin interface remain possible future work, not active tasks or implied authorization.
+On 2026-12-14, for the Concept C redesign: lint, `tsc --noEmit`, `npm run build` and the `frontend/Dockerfile.prod` image build passed. All 11 routes passed at 1440, 1280, 768, 390 and 320px, with no overflow, one h1 per page, no missing alt text and no console errors. 28 interaction checks passed, covering the menu and Escape, header hide and show, picker keys, prefill, FAQ, tools disclosure, focus, skip link and reduced motion. Synthetic inquiries from the homepage and `/contact` were saved by local Laravel (201) and then deleted. `php artisan test --compact` passed (20 passed, 1 skipped). Screenshots are in `design-review/implementation-shots/`.
+
+The deployment build migration below is implemented locally with live cutover pending. The Concept C redesign is implemented on `feat/concept-c-redesign`, awaiting review, merge and the v1.1.0 release. Owner notifications and an admin interface remain possible future work, not active tasks or implied authorization.
 
 ## Production setup (2026-10-04)
 

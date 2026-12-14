@@ -1,80 +1,71 @@
+"use client";
+
+import { useId, useState } from "react";
+import { Container, buttonStyles } from "@/components/ui";
 import { technologyGroups } from "@/lib/technologies";
 
-export function TechnologySection() {
+/* Tools are secondary for most visitors, so they sit behind a disclosure. */
+export function TechnologySection({
+  defaultOpen = false,
+}: {
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const panelId = useId();
+
   return (
     <section
       id="technologies"
       aria-labelledby="technologies-title"
-      className="relative isolate scroll-mt-28 overflow-hidden border-y border-[#34415b] bg-navy py-24 text-white tablet:py-14"
+      className="scroll-mt-28 pb-[var(--section)]"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[size:72px_72px] [background-image:linear-gradient(to_right,rgba(167,195,255,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(167,195,255,0.055)_1px,transparent_1px)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 [background:radial-gradient(ellipse_at_92%_8%,rgba(25,71,229,0.2),transparent_45%),radial-gradient(ellipse_at_8%_100%,rgba(103,150,235,0.12),transparent_40%)]"
-      />
-      <div className="mx-auto w-[min(1240px,calc(100%-96px))] compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)]">
-        <div className="mb-12 grid grid-cols-[1.1fr_0.9fr] items-end gap-16 compact:gap-10 tablet:mb-8 tablet:grid-cols-1 tablet:gap-5">
-          <div>
-            <p className="mb-5 text-[0.8125rem] font-semibold tracking-[0.08em] text-[#b5ccff] phone:text-[0.75rem]">
-              <span aria-hidden="true" className="mr-2 text-[#8eb3ff]">
-                {"//"}
-              </span>
-              THE TOOLS BEHIND THE WORK
-            </p>
-            <h2
-              id="technologies-title"
-              className="text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.15]"
-            >
-              Technology{" "}
-              <span className="whitespace-nowrap text-[#a7c3ff]">I use.</span>
-            </h2>
-          </div>
-          <p className="max-w-[540px] leading-[1.8] text-[#c2cde0] tablet:text-justify">
-            My experience spans websites, business applications, and
-            integrations. I choose the tools around your requirements, existing
-            systems, and ongoing support.
+      <Container>
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] items-center gap-x-10 gap-y-4 border-y border-line py-7 compact:grid-cols-1 max-sm:py-5">
+          <h2 id="technologies-title" className="text-[1.6rem] leading-[1.2]">
+            If you’re curious about the tools
+          </h2>
+          <p className="text-[1.0625rem] text-bark">
+            I choose tools based on what your project needs, the systems you
+            already have, and how it will be supported.
           </p>
+          <button
+            type="button"
+            className={`${buttonStyles.outline} justify-self-start ${open ? "bg-navy text-white" : ""}`}
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "Hide the tools" : "Show the tools I use"}
+          </button>
         </div>
-        <div className="grid grid-cols-3 gap-6 tablet:grid-cols-1 tablet:gap-5">
-          {technologyGroups.map((group, index) => (
-            <article
-              key={group.title}
-              className="rounded-lg border border-[#3c506d] bg-[linear-gradient(145deg,rgba(31,48,77,0.92),rgba(16,29,53,0.96))] p-8 shadow-[0_16px_40px_-24px_#03091680] compact:p-6"
-            >
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <h3 className="text-[1.5rem] tracking-[-0.025em] text-white">
-                  {group.title}
-                </h3>
-                <span
-                  aria-hidden="true"
-                  className="text-[0.8125rem] font-semibold text-[#a7bbd9]"
-                >
-                  /0{index + 1}
-                </span>
-              </div>
-              <p className="mb-6 min-h-[3.3em] text-[0.9375rem] text-[#c2cde0]">
-                {group.description}
-              </p>
+        <div
+          id={panelId}
+          role="region"
+          aria-labelledby="technologies-title"
+          hidden={!open}
+          className="grid grid-cols-3 gap-8 pt-8 pb-2 tablet:grid-cols-1 tablet:gap-6"
+        >
+          {technologyGroups.map((group) => (
+            <div key={group.title}>
+              <h3 className="mb-1 text-[1.3rem]">{group.title}</h3>
+              <p className="text-[1rem] text-bark">{group.description}</p>
               <ul
-                aria-label={`${group.title} technologies`}
-                className="flex flex-wrap gap-2"
+                aria-label={`${group.title} tools`}
+                className="mt-3 flex flex-wrap gap-x-1 text-[1rem] leading-[1.75]"
               >
-                {group.items.map((technology) => (
-                  <li
-                    key={technology}
-                    className="rounded border border-[#3c506d] bg-[#182a45] px-3 py-1.5 text-[0.8125rem] font-medium text-[#dce6f7]"
-                  >
-                    {technology}
+                {group.items.map((item, index) => (
+                  <li key={item}>
+                    {item}
+                    {index < group.items.length - 1 && (
+                      <span aria-hidden="true">,</span>
+                    )}
                   </li>
                 ))}
               </ul>
-            </article>
+            </div>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }
