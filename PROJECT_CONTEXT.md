@@ -36,7 +36,7 @@ Use the correct names and slugs above even when a message informally spells Lact
 
 ## Approved visual direction and behavior
 
-Concept C, "Personal development partner", was approved on 2026-12-13 and implemented on branch `feat/concept-c-redesign` (2026-12-14, not yet merged or released). It replaces the earlier navy corporate design, carousel, navy technology grid and justified mobile text. The reference mockup is `design-review/mockup/concepts/c/`, and the approved plan with decisions D1–D14 is `design-review/implementation-plan.md`.
+Concept C, "Personal development partner", was approved on 2026-12-13, merged in PR #3 and released as **v1.1.0**, live since 2026-12-14 (deployed through the release workflow; commit `08d95e4`). It replaces the earlier navy corporate design, carousel, navy technology grid and justified mobile text. The reference mockup is `design-review/mockup/concepts/c/`, and the approved plan with decisions D1–D14 is `design-review/implementation-plan.md`.
 
 - **Character:** warm and personal, led by Cyrus's portrait and first-person copy, with the problem picker as the one memorable element. Everything else stays quiet.
 - **Fonts:** Young Serif for headings (single weight 400, so never bold or synthesised), Figtree for body text and controls at 18px with 1.65 line height. Both come from `next/font/google`.
@@ -58,7 +58,7 @@ Concept C, "Personal development partner", was approved on 2026-12-13 and implem
 
 **WeavDash attribution (confirmed):** a SaaS product Cyrus is co-building with a partner, currently in development. Cyrus leads the full-stack build (Laravel, Vue, TypeScript, Inertia, PostgreSQL with row-level security). Keep the partner unnamed and don't link to it (staging only). Screenshots show demo-account data and are captioned as demo data. The source is the local `~/weavdash` repository; limit claims to its README.
 
-**Live site:** on 2026-12-13, https://cyrusmanatad.com returned HTTP 200 with the previous design. That supersedes the 502 status recorded under the production sections below, but the deployment records there were not re-verified. Release the redesign as v1.1.0 only after the deployment pipeline has one clean run (D14).
+**Live site:** v1.1.0 deployed 2026-12-14 at 14:17 UTC. All public routes returned 200, the inquiry endpoint rejected an empty request with field errors, and browser checks at 1440 and 390px found no problems. This supersedes the 502 status recorded under the production sections below.
 
 ## Where to make changes
 
@@ -102,7 +102,7 @@ At the 2026-10-04 handoff, frontend build and lint passed. Browser checks verifi
 
 On 2026-12-14, for the Concept C redesign: lint, `tsc --noEmit`, `npm run build` and the `frontend/Dockerfile.prod` image build passed. All 11 routes passed at 1440, 1280, 768, 390 and 320px, with no overflow, one h1 per page, no missing alt text and no console errors. 28 interaction checks passed, covering the menu and Escape, header hide and show, picker keys, prefill, FAQ, tools disclosure, focus, skip link and reduced motion. Synthetic inquiries from the homepage and `/contact` were saved by local Laravel (201) and then deleted. `php artisan test --compact` passed (20 passed, 1 skipped). Screenshots are in `design-review/implementation-shots/`.
 
-The deployment build migration below is implemented locally with live cutover pending. The Concept C redesign is implemented on `feat/concept-c-redesign`, awaiting review, merge and the v1.1.0 release. Owner notifications and an admin interface remain possible future work, not active tasks or implied authorization.
+The deployment build migration below is implemented locally with live cutover pending. The Concept C redesign is live as v1.1.0 (2026-12-14). The VPS pulls images from GHCR with a classic personal access token for `cyrusmanatad` scoped to `read:packages` only; when it expires, deploys fail at the pull step with `denied`, and the fix is a new token plus `docker login ghcr.io --password-stdin` on the server. Owner notifications and an admin interface remain possible future work, not active tasks or implied authorization.
 
 ## Production setup (2026-10-04)
 
