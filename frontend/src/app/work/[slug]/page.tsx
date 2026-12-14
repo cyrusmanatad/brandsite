@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ContactBanner, PageIntro } from "@/components/site";
+import { ContactBanner, DevicePair } from "@/components/site";
+import { Container, buttonStyles, textLink } from "@/components/ui";
 import { projects } from "@/lib/content";
 import { projectStories } from "@/lib/project-stories";
 
@@ -33,166 +34,161 @@ export default async function Project({
   if (!project) notFound();
   const story = projectStories[slug];
 
+  const label =
+    {
+      "Professional project":
+        "Corporate website, built frontend and backend, delivered through an employer",
+      "Personal project": "Personal project",
+      "Co-built product": "Co-built product, in development",
+    }[project.type] ?? project.type;
+  const service =
+    project.type === "Professional project" ? "website" : "application";
+  const caption =
+    project.slug === "weavdash"
+      ? "The leads pipeline, shown with demo data."
+      : project.mobileImage
+        ? `The live ${project.name} website on a computer and a phone.`
+        : `${project.name}, ${story?.category ?? project.type}`;
+
   return (
     <>
-      {story ? (
-        <section className="bg-navy py-16 text-white tablet:py-12">
-          <div className="mx-auto w-[min(1240px,calc(100%-96px))] compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)]">
-            <Link
-              href="/work"
-              className="mb-8 inline-flex items-center gap-2 text-[0.8125rem] text-[#b5ccff] underline underline-offset-4 hover:text-white"
-            >
-              <span aria-hidden="true">←</span> Selected work
-            </Link>
-            <p className="mb-4 text-[0.8125rem] font-semibold tracking-[0.08em] text-[#b5ccff]">
-              {story.category} · {project.type}
-            </p>
-            <h1 className="mb-6 text-[clamp(2.75rem,5vw,4.75rem)]">
-              {project.name}
-            </h1>
-            <p className="mb-4 max-w-[780px] text-[clamp(1.25rem,2vw,1.75rem)] font-semibold leading-[1.45] text-white">
-              {story.headline}
-            </p>
-            <p className="max-w-[730px] text-[1.0625rem] leading-[1.75] text-[#c2cde0] tablet:text-justify">
-              {story.summary}
-            </p>
-            <dl className="mt-9 grid grid-cols-3 gap-7 border-t border-[#34415b] pt-6 tablet:grid-cols-1 tablet:gap-5">
-              <div>
-                <dt className="mb-1 text-[0.75rem] tracking-[0.06em] text-[#a7bbd9]">
-                  PROJECT TYPE
-                </dt>
-                <dd className="text-[0.9375rem]">{project.type}</dd>
-              </div>
-              <div>
-                <dt className="mb-1 text-[0.75rem] tracking-[0.06em] text-[#a7bbd9]">
-                  CONTRIBUTION
-                </dt>
-                <dd className="text-[0.9375rem]">{story.role}</dd>
-              </div>
-              <div>
-                <dt className="mb-1 text-[0.75rem] tracking-[0.06em] text-[#a7bbd9]">
-                  DELIVERY CONTEXT
-                </dt>
-                <dd className="text-[0.9375rem]">{story.delivery}</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-      ) : (
-        <PageIntro eyebrow={project.type} title={project.name}>
-          <p className="tablet:text-justify">{project.description}</p>
-        </PageIntro>
-      )}
+      <Container className="pt-[clamp(32px,6vw,72px)] pb-[clamp(32px,5vw,56px)]">
+        <Link href="/work" className={`${textLink} mb-8 inline-flex min-h-11 items-center`}>
+          All work
+        </Link>
+        <p className="mb-3 text-[0.9375rem] font-semibold text-navy">{label}</p>
+        <h1 className="mb-5">{project.name}</h1>
+        {story && (
+          <p className="mb-4 max-w-[28ch] font-display text-[clamp(1.4rem,2.4vw,1.9rem)] leading-[1.25] text-navy">
+            {story.headline}
+          </p>
+        )}
+        <p className="max-w-[40em] text-[1.1875rem] phone:text-[1.0625rem]">
+          {story?.summary ?? project.description}
+        </p>
+        {story && (
+          <dl className="mt-9 grid grid-cols-3 gap-7 border-t border-line pt-6 tablet:grid-cols-1 tablet:gap-4">
+            <div>
+              <dt className="mb-1 text-[0.9375rem] text-bark">Type of work</dt>
+              <dd className="font-medium">{story.category}</dd>
+            </div>
+            <div>
+              <dt className="mb-1 text-[0.9375rem] text-bark">My contribution</dt>
+              <dd className="font-medium">{story.role}</dd>
+            </div>
+            <div>
+              <dt className="mb-1 text-[0.9375rem] text-bark">How it was delivered</dt>
+              <dd className="font-medium">{story.delivery}</dd>
+            </div>
+          </dl>
+        )}
+      </Container>
 
-      <section
-        className={`mx-auto w-[min(1240px,calc(100%-96px))] pb-20 compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)] tablet:pb-14 ${story ? "pt-12 tablet:pt-8" : "pt-0"}`}
-      >
-        <figure className="overflow-hidden rounded-lg border border-line bg-wash">
-          <Image
-            src={project.image}
-            alt={`${project.name} screenshot`}
-            width={1600}
-            height={1000}
-            sizes="(max-width: 800px) 100vw, 1240px"
-            priority
-            className="h-auto w-full"
-          />
-          <figcaption className="border-t border-line px-5 py-3 text-[0.8125rem] text-muted">
-            {project.name} · {story?.category ?? project.type}
+      <Container className="pb-[var(--section)]">
+        <figure>
+          {project.mobileImage ? (
+            <DevicePair
+              project={project}
+              sizes="(max-width: 1200px) 90vw, 1050px"
+              priority
+            />
+          ) : (
+            <div className="overflow-hidden rounded-panel border border-line bg-oat-deep">
+              <Image
+                src={project.image}
+                alt={`${project.name} screenshot`}
+                width={1600}
+                height={1000}
+                sizes="(max-width: 1200px) 100vw, 1200px"
+                priority
+                className="h-auto w-full"
+              />
+            </div>
+          )}
+          <figcaption className="mt-3 text-[0.9375rem] text-bark">
+            {caption}
           </figcaption>
         </figure>
 
-        <div className="grid grid-cols-[1.4fr_1fr] items-start gap-20 pt-14 tablet:grid-cols-1 tablet:gap-10 tablet:pt-10">
+        <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-[clamp(32px,6vw,80px)] pt-[clamp(40px,5vw,64px)] tablet:grid-cols-1">
           <div>
             {story ? (
               <>
                 <div className="space-y-9">
                   {story.sections.map((section) => (
                     <section key={section.title}>
-                      <h2 className="mb-4 text-[1.75rem] tracking-[-0.025em]">
+                      <h2 className="mb-3 text-[1.75rem] leading-[1.2]">
                         {section.title}
                       </h2>
-                      <p className="max-w-[700px] leading-[1.8] tablet:text-justify">
-                        {section.text}
-                      </p>
+                      <p className="max-w-[38em]">{section.text}</p>
                     </section>
                   ))}
                 </div>
-                <section className="mt-10 border-t border-line pt-8">
-                  <p className="mb-3 text-[0.8125rem] font-semibold tracking-[0.06em] text-accent">
-                    FOR YOUR BUSINESS
-                  </p>
-                  <h2 className="mb-4 text-[1.75rem] tracking-[-0.025em]">
-                    How this experience can help.
+                <section className="mt-10 rounded-panel bg-sage p-[clamp(24px,4vw,40px)]">
+                  <h2 className="mb-3 text-[1.75rem] leading-[1.2]">
+                    What this could mean for your business
                   </h2>
-                  <p className="max-w-[700px] leading-[1.8] tablet:text-justify">
-                    {story.relevance}
-                  </p>
+                  <p className="max-w-[38em]">{story.relevance}</p>
                   <Link
-                    href={`/contact?service=${project.type === "Professional project" ? "website" : "application"}`}
-                    className="mt-5 inline-block text-[0.9375rem] font-semibold text-accent underline underline-offset-[5px] hover:text-[#102f9d]"
+                    href={`/contact?service=${service}`}
+                    className={`${buttonStyles.primary} mt-6`}
                   >
-                    Discuss a similar project
+                    Talk about a similar project
                   </Link>
                 </section>
               </>
             ) : (
               <section>
-                <p className="mb-3 text-[0.8125rem] font-semibold tracking-[0.06em] text-accent">
-                  ABOUT THE PROJECT
-                </p>
-                <h2 className="mb-5 text-[1.75rem]">Project overview.</h2>
-                <p className="max-w-[700px] leading-[1.8] tablet:text-justify">
-                  {project.detail}
-                </p>
+                <h2 className="mb-3 text-[1.75rem] leading-[1.2]">
+                  About the project
+                </h2>
+                <p className="max-w-[38em]">{project.detail}</p>
               </section>
             )}
           </div>
 
-          <aside className="rounded-lg border border-line bg-wash p-7 tablet:p-6">
-            <h2 className="mb-5 text-[1.5rem] tracking-[-0.025em]">
-              Project at a glance
-            </h2>
+          <aside className="rounded-panel bg-paper p-[clamp(24px,3vw,32px)]">
+            <h2 className="mb-4 text-[1.5rem] leading-[1.2]">At a glance</h2>
             {story && (
-              <p className="mb-6 border-b border-line pb-6 text-[0.9375rem]">
+              <p className="mb-5 border-b border-line pb-5 text-[1rem]">
                 {story.context}
               </p>
             )}
-            <h3 className="mb-3 text-[0.8125rem] font-semibold tracking-[0.06em] text-accent">
-              PROJECT FOCUS
+            <h3 className="mb-2 font-sans text-[1rem] font-bold text-navy">
+              What it covers
             </h3>
-            <ul className="mb-7 space-y-3 text-[0.9375rem] text-muted">
+            <ul className="mb-6 text-[1rem]">
               {(story?.focus ?? project.capabilities).map((item) => (
-                <li key={item} className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="mt-[0.6em] size-1 shrink-0 rounded-full bg-accent"
-                  />
+                <li
+                  key={item}
+                  className="relative py-1 pl-5 before:absolute before:top-[0.95em] before:left-0.5 before:size-2 before:rounded-full before:bg-marigold"
+                >
                   {item}
                 </li>
               ))}
             </ul>
-            <h3 className="mb-3 text-[0.8125rem] font-semibold tracking-[0.06em] text-accent">
-              TECHNOLOGY
+            <h3 className="mb-2 font-sans text-[1rem] font-bold text-navy">
+              Built with
             </h3>
-            <p className="mb-7 text-[0.9375rem]">{project.stack}</p>
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-3 rounded-[5px] border border-accent bg-accent px-5 py-3.5 text-[0.9375rem] font-semibold text-white transition-colors hover:border-[#1035b6] hover:bg-[#1035b6]"
-            >
-              Visit the live project <span aria-hidden="true">↗</span>
-            </a>
-            <Link
-              href="/work"
-              className="mt-5 inline-block text-[0.875rem] font-semibold text-accent underline underline-offset-[5px] hover:text-[#102f9d]"
-            >
-              Back to selected work
-            </Link>
+            <p className="mb-6 text-[1rem]">{project.stack}</p>
+            {project.url ? (
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${buttonStyles.primary} w-full`}
+              >
+                Visit the live project
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <p className="rounded-control bg-oat-deep px-4 py-3 text-[1rem]">
+                Not publicly launched yet, so there’s no live link.
+              </p>
+            )}
           </aside>
         </div>
-      </section>
+      </Container>
       <ContactBanner />
     </>
   );

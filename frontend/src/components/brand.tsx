@@ -1,24 +1,25 @@
+import { tagline } from "@/lib/content";
+
 export function Brand({ inverse = false }: { inverse?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-4 font-sans phone:gap-3">
+    <span className="inline-flex items-center gap-3.5 font-sans phone:gap-2.5">
       <span
         aria-hidden="true"
-        className={`flex size-15 shrink-0 items-center justify-center rounded-[16px] phone:size-12 phone:rounded-[13px] ${inverse ? "bg-white text-[#0f172a]" : "bg-[#0f172a] text-white"}`}
+        className={`relative inline-grid size-12 shrink-0 place-items-center rounded-[14px] pr-1.5 text-[1.45rem] leading-none font-extrabold tracking-[-0.08em] ${inverse ? "bg-white text-navy" : "bg-navy text-white"}`}
       >
-        <span className="pr-[0.06em] text-[1.875rem] font-extrabold leading-none tracking-[-0.075em] phone:text-[1.5rem]">
-          cm<span className="text-[#3b82f6]">.</span>
-        </span>
+        cm
+        <span className="absolute right-2 bottom-[13px] size-1.5 rounded-[1px] bg-marigold" />
       </span>
-      <span className="flex flex-col gap-1 whitespace-nowrap">
+      <span className="grid leading-[1.2]">
         <span
-          className={`text-[1.125rem] font-semibold leading-[1.25] tracking-[-0.025em] phone:text-[0.9375rem] ${inverse ? "text-white" : "text-[#0f172a]"}`}
+          className={`text-[1.0625rem] font-semibold ${inverse ? "text-white" : "text-ink"}`}
         >
           Cyrus Manatad
         </span>
         <span
-          className={`text-[0.8125rem] font-normal leading-[1.4] tracking-normal phone:text-[0.6875rem] ${inverse ? "text-[#bac7de]" : "text-muted"}`}
+          className={`text-[0.875rem] max-[420px]:hidden ${inverse ? "text-[#bfb8ad]" : "text-bark"}`}
         >
-          Your Business, Online.
+          {tagline}
         </span>
       </span>
     </span>

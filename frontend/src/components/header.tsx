@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { buttonStyles, container } from "@/components/ui";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
   { href: "/services", label: "Services" },
-  { href: "/work", label: "Selected work" },
+  { href: "/work", label: "Work" },
   { href: "/about", label: "About" },
 ];
 
@@ -81,13 +82,17 @@ export function Header() {
     };
   }, [pathname, open, headerHeight]);
 
+  // On the homepage the inquiry form is on the page itself.
+  const contactHref = pathname === "/" ? "#contact" : "/contact";
+
   const headerClass = [
-    "z-20 border-b border-line bg-white",
+    "z-20 border-b bg-oat/[0.97]",
+    floating ? "border-line" : "border-transparent",
     floating ? "fixed inset-x-0 top-0" : "relative",
     floating && !visible && "invisible pointer-events-none -translate-y-full",
     floating &&
       visible &&
-      "visible pointer-events-auto translate-y-0 shadow-[0_4px_20px_#10203a0a] transition-transform duration-180 ease-[ease]",
+      "visible pointer-events-auto translate-y-0 transition-transform duration-280 ease-[ease]",
   ]
     .filter(Boolean)
     .join(" ");
@@ -102,7 +107,9 @@ export function Header() {
         className={headerClass}
         inert={floating && !visible}
       >
-        <div className="mx-auto w-[min(1240px,calc(100%-96px))] compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)] flex min-h-[104px] items-center justify-between gap-8 tablet:min-h-[84px] phone:gap-3">
+        <div
+          className={`${container} flex min-h-[84px] items-center justify-between gap-6 phone:min-h-[72px] phone:gap-3`}
+        >
           <Link
             href="/"
             className="inline-flex shrink-0 items-center"
@@ -112,14 +119,14 @@ export function Header() {
             <Brand />
           </Link>
           <nav
-            className="flex items-center gap-8 text-[0.9375rem] compact:gap-[1.2rem] tablet:hidden"
+            className="flex items-center gap-[30px] compact:gap-5 tablet:hidden"
             aria-label="Main navigation"
           >
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="hover:text-accent aria-[current=page]:text-accent"
+                className="border-b-2 border-transparent px-0.5 py-2.5 font-medium hover:border-marigold aria-[current=page]:border-navy"
                 aria-current={
                   pathname.startsWith(link.href) ? "page" : undefined
                 }
@@ -127,27 +134,27 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              className="inline-flex cursor-pointer items-center justify-center rounded-[5px] border px-[1.15rem] py-[0.65rem] text-center text-[0.9375rem] font-semibold transition-colors duration-200 disabled:cursor-wait disabled:opacity-65 border-accent bg-accent text-white hover:border-[#1035b6] hover:bg-[#1035b6]"
-              href="/contact"
-            >
+            <Link className={buttonStyles.small} href={contactHref}>
               Let’s talk
             </Link>
           </nav>
           <button
-            className="hidden cursor-pointer items-center gap-3 rounded border border-line bg-transparent px-[0.8rem] py-2 text-[0.875rem] tablet:flex [&>span]:text-[1.3rem] [&>span]:leading-none"
+            className="hidden min-h-12 shrink-0 cursor-pointer items-center gap-3 rounded-control border-[1.5px] border-line bg-transparent px-4 font-semibold tablet:inline-flex phone:gap-2.5 phone:px-3"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen(!open)}
           >
             {open ? "Close" : "Menu"}
-            <span aria-hidden="true">{open ? "×" : "+"}</span>
+            <span
+              aria-hidden="true"
+              className={`relative h-0.5 w-[18px] transition-colors before:absolute before:-top-1.5 before:left-0 before:h-0.5 before:w-[18px] before:bg-current before:transition-transform after:absolute after:top-1.5 after:left-0 after:h-0.5 after:w-[18px] after:bg-current after:transition-transform ${open ? "bg-transparent before:translate-y-1.5 before:rotate-45 after:-translate-y-1.5 after:-rotate-45" : "bg-current"}`}
+            />
           </button>
         </div>
         {open && (
           <nav
             id="mobile-nav"
-            className="absolute top-full w-full border-b border-line bg-white px-5 pt-4 pb-8 shadow-[0_15px_20px_#10203a0a] [&>a]:block [&>a]:border-b [&>a]:border-line [&>a]:py-4 [&>a]:text-[1.3rem]"
+            className="absolute top-full grid w-full gap-1 border-b border-line bg-oat px-[var(--gutter)] pt-2 pb-7"
             aria-label="Mobile navigation"
             onKeyDown={(event) => {
               if (event.key === "Escape") setOpen(false);
@@ -157,12 +164,20 @@ export function Header() {
               <Link
                 key={link.href}
                 href={link.href}
+                className="flex min-h-[52px] items-center border-b border-line font-display text-[1.5rem]"
+                aria-current={
+                  pathname.startsWith(link.href) ? "page" : undefined
+                }
                 onClick={() => setOpen(false)}
               >
                 {link.label}
               </Link>
             ))}
-            <Link href="/contact" onClick={() => setOpen(false)}>
+            <Link
+              href={contactHref}
+              className={`${buttonStyles.primary} mt-[18px]`}
+              onClick={() => setOpen(false)}
+            >
               Let’s talk
             </Link>
           </nav>

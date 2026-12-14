@@ -10,10 +10,36 @@ export type ProjectStory = {
   relevance: string;
 };
 
-// A deliberate homepage selection: professional website work + a personal app.
-export const featuredProjectSlugs = ["gynepro", "vendor-platform"];
+// Homepage featured items: the co-built SaaS product and the personal app.
+export const featuredProjectSlugs = ["weavdash", "vendor-platform"];
 
 export const projectStories: Partial<Record<string, ProjectStory>> = {
+  weavdash: {
+    category: "SaaS product",
+    headline: "A pipeline for creators’ brand partnerships.",
+    summary:
+      "WeavDash helps content creators find, pitch, onboard, and keep brand partners. Each lead moves across a pipeline board, with next-action reminders, activity history, outreach templates, and onboarding requests that brands fill in themselves.",
+    context: "Co-built product, in development",
+    role: "Full-stack development lead",
+    delivery: "Built with a partner",
+    focus: ["Leads pipeline", "Reminders and history", "Brand onboarding"],
+    sections: [
+      {
+        title: "My contribution",
+        text: "I am building WeavDash with a partner and lead its full-stack development. The product is in development and is not yet publicly launched, so there is no live link.",
+      },
+      {
+        title: "What the product does",
+        text: "Creators keep their brand leads on a pipeline board and move each one through stages such as pitched, negotiating, and onboarded. Next-action reminders and activity history keep follow-ups from slipping, outreach templates help with first messages, and brands complete onboarding requests themselves.",
+      },
+      {
+        title: "The development foundation",
+        text: "WeavDash uses Laravel with Vue, TypeScript, and Inertia, backed by PostgreSQL. Each workspace’s data is kept separate at the database level with PostgreSQL row-level security.",
+      },
+    ],
+    relevance:
+      "The same idea works for a local business: catering inquiries, bookings, or wholesale orders moving through clear stages, with reminders so nothing is forgotten.",
+  },
   gynepro: {
     category: "Corporate brand website",
     headline: "A clear home for product and brand information.",

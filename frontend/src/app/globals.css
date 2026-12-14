@@ -1,55 +1,81 @@
 @import "tailwindcss";
 
+/* Concept C design tokens (approved 2026-12-13). */
 @theme {
-  --color-ink: #152033;
-  --color-muted: #526075;
-  --color-accent: #1947e5;
-  --color-line: #dce1eb;
-  --color-paper: #ffffff;
-  --color-wash: #f3f5fa;
-  --color-navy: #101d35;
+  --color-oat: #f1ebe2;
+  --color-oat-deep: #e8e0d4;
+  --color-paper: #fbf8f3;
+  --color-sage: #dce3d6;
+  --color-sage-line: #b9c4b1;
+  --color-sage-ink: #4c5548;
+  --color-ink: #23262b;
+  --color-navy: #1f3157;
+  --color-navy-hover: #172645;
+  --color-marigold: #e8b04b;
+  --color-bark: #6b6258;
+  --color-line: #d6cdbf;
+  --color-field: #bdb2a3;
+  --color-error: #a3352b;
+
+  --radius-panel: 28px;
+  --radius-card: 18px;
+  --radius-control: 10px;
+
+  --animate-fade-up: fade-up 220ms ease;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
-  --font-display: var(--font-lora), Georgia, serif;
+  --font-sans: var(--font-figtree), "Segoe UI", Arial, sans-serif;
+  --font-display: var(--font-young-serif), Georgia, "Times New Roman", serif;
 }
 
-/* Keep the existing design's responsive boundaries during the migration. */
+/* Responsive boundaries kept from the original design. */
 @custom-variant compact (@media (width <= 1050px));
 @custom-variant tablet (@media (width <= 800px));
 @custom-variant phone (@media (width <= 450px));
 @custom-variant wide (@media (width >= 1500px));
 
 @layer base {
+  :root {
+    --gutter: clamp(20px, 5vw, 56px);
+    --section: clamp(56px, 10vw, 128px);
+    @media (width < 640px) {
+      --section: 48px;
+    }
+  }
   html {
     @apply scroll-smooth;
   }
   body {
-    @apply bg-paper font-sans text-[1rem] leading-[1.65] text-ink antialiased;
+    @apply bg-oat font-sans text-[1.125rem] leading-[1.65] text-ink antialiased phone:text-[1.0625rem];
   }
   ::selection {
-    @apply bg-[#c7d8ff] text-navy;
+    @apply bg-marigold/50 text-ink;
   }
+  /* Young Serif has a single weight; never let the browser synthesise bold. */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    @apply font-display font-semibold leading-[1.1] tracking-[-0.045em];
+    @apply font-display font-normal leading-[1.12] tracking-[-0.01em] text-balance;
+    font-synthesis: none;
   }
   h1 {
-    @apply text-[clamp(3.1rem,6.8vw,6.8rem)];
+    @apply text-[clamp(2.3rem,5vw,4rem)];
   }
   h2 {
-    @apply text-[clamp(2rem,3.5vw,3.5rem)];
+    @apply text-[clamp(2rem,3.4vw,2.85rem)];
   }
   h3 {
-    @apply text-[1.5rem];
-  }
-  p {
-    @apply text-muted;
+    @apply text-[1.5rem] leading-[1.2];
   }
   button,
   input,
@@ -65,8 +91,13 @@
   summary {
     -webkit-tap-highlight-color: transparent;
   }
-  :is(a, button, input, textarea, select, summary):focus-visible {
-    @apply outline-3 outline-offset-[5px] outline-[#668cff];
+  /* Navy ring with a marigold halo, visible on light surfaces. */
+  :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    @apply rounded-[6px] outline-3 outline-offset-3 outline-navy shadow-[0_0_0_6px_rgb(232_176_75/0.55)];
+  }
+  /* Dark surfaces opt in to a marigold ring. */
+  .on-dark :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    @apply outline-marigold shadow-none;
   }
   @media (prefers-reduced-motion: reduce) {
     html {

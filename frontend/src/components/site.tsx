@@ -1,208 +1,153 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
-import { email, projects, services, steps } from "@/lib/content";
-import { projectStories } from "@/lib/project-stories";
+import { PrefillLink } from "@/components/inquiry-prefill";
+import {
+  ButtonLink,
+  Container,
+  ExternalLabel,
+  buttonStyles,
+} from "@/components/ui";
+import { email, projects, services, steps, type Project } from "@/lib/content";
+
+const footerLink =
+  "inline-flex min-h-11 items-center text-[1rem] text-[#e8e4dd] hover:text-white hover:underline hover:decoration-marigold hover:underline-offset-4";
 
 export function Footer() {
   return (
-    <footer className="bg-navy pt-14 text-white">
-      <div className="mx-auto w-[min(1240px,calc(100%-96px))] compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)] flex items-center justify-between gap-8 pb-12 tablet:flex-col tablet:items-start [&_p]:mb-[0.35rem] [&_p]:text-[#bac7de]">
-        <Link
-          href="/"
-          className="inline-flex self-start"
-          aria-label="Cyrus Manatad home"
-        >
-          <Brand inverse />
-        </Link>
+    <footer className="on-dark bg-ink pt-14 pb-10 text-[#e8e4dd] max-sm:pt-10 max-sm:pb-8">
+      <Container className="grid grid-cols-[1.4fr_1fr] items-start gap-x-12 gap-y-8 tablet:grid-cols-1 max-sm:gap-y-5">
         <div>
-          <p className="mb-[1.3rem] text-[0.875rem] font-semibold tracking-[0.06em] text-accent">
-            Have a project in mind?
-          </p>
-          <a
-            className="text-[1rem] [overflow-wrap:anywhere]"
-            href={`mailto:${email}`}
+          <Link
+            href="/"
+            className="inline-flex"
+            aria-label="Cyrus Manatad home"
           >
-            {email}
-          </a>
+            <Brand inverse />
+          </Link>
+          <p className="mt-5 text-[1rem] [overflow-wrap:anywhere] max-sm:mt-3">
+            Have a project in mind?{" "}
+            <a
+              className="text-white underline decoration-marigold underline-offset-4"
+              href={`mailto:${email}`}
+            >
+              {email}
+            </a>
+          </p>
         </div>
-      </div>
-      <div className="mx-auto w-[min(1240px,calc(100%-96px))] compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)] flex justify-between gap-8 border-t border-[#34415b] py-6 text-[0.875rem] tablet:flex-col tablet:gap-4 [&>p]:m-0 [&>p]:text-[#bac7de] [&>nav]:flex [&>nav]:gap-6 [&>nav]:text-[#bac7de] [&_a:hover]:text-white">
-        <p>© {new Date().getFullYear()} Cyrus Manatad</p>
-        <nav aria-label="Footer navigation">
-          <Link href="/privacy">Privacy</Link>
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap justify-end gap-x-6 gap-y-1 tablet:justify-start"
+        >
+          <Link className={footerLink} href="/services">
+            Services
+          </Link>
+          <Link className={footerLink} href="/work">
+            Work
+          </Link>
+          <Link className={footerLink} href="/about">
+            About
+          </Link>
+          <Link className={footerLink} href="/contact">
+            Contact
+          </Link>
+        </nav>
+        <div className="col-span-full flex flex-wrap items-center gap-x-6 border-t border-white/15 pt-6 text-[0.9375rem] text-[#bfb8ad] tablet:col-span-1">
+          <p className="mr-auto">© {new Date().getFullYear()} Cyrus Manatad</p>
+          <Link className={footerLink} href="/privacy">
+            Privacy
+          </Link>
           <a
+            className={footerLink}
             href="https://github.com/cyrusmanatad"
             target="_blank"
             rel="noopener noreferrer"
           >
             GitHub
+            <ExternalLabel />
           </a>
           <a
+            className={footerLink}
             href="https://www.linkedin.com/in/camanatad/"
             target="_blank"
             rel="noopener noreferrer"
           >
             LinkedIn
+            <ExternalLabel />
           </a>
-        </nav>
-      </div>
+        </div>
+      </Container>
     </footer>
   );
 }
 
+/* Closing call to action for inner pages (the homepage has the full form). */
 export function ContactBanner() {
   return (
-    <section className="bg-accent py-18 tablet:py-12 [&_h2]:mb-0 [&_h2]:text-white compact:[&_h2]:text-[2.8rem] tablet:[&_h2]:text-[2.5rem] phone:[&_h2]:text-[2.1rem]">
-      <div className="mx-auto w-[min(1240px,calc(100%-96px))] compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)] flex items-center justify-between gap-12 tablet:flex-col tablet:items-start tablet:gap-8">
+    <section
+      aria-labelledby="closing-title"
+      className="bg-sage py-[clamp(56px,8vw,96px)]"
+    >
+      <Container className="grid grid-cols-[1fr_auto] items-end gap-x-16 gap-y-6 tablet:grid-cols-1 tablet:items-start">
         <div>
-          <p className="mb-[1.3rem] text-[0.875rem] font-semibold tracking-[0.06em] text-[#c3d1ff]">
-            Let’s make it work for you
-          </p>
-          <h2>
-            What would make your
-            <br />
-            working day easier?
+          <h2 id="closing-title" className="mb-4">
+            Tell me a little about your business
           </h2>
-        </div>
-        <div>
-          <p className="text-[#e0e7ff]">
-            A better website? Less manual work?
-            <br />
-            Let’s start with a conversation.
+          <p className="max-w-[36em] text-sage-ink">
+            No technical knowledge needed. A few sentences is enough, and
+            you’ll get a reply by email.
           </p>
-          <Link
-            href="/contact"
-            className="inline-flex cursor-pointer items-center justify-center rounded-[5px] border px-6 py-[0.95rem] text-center text-[0.9375rem] font-semibold transition-colors duration-200 disabled:cursor-wait disabled:opacity-65 border-white bg-white text-accent hover:border-[#dde7ff] hover:bg-[#dde7ff]"
-          >
-            Discuss your project
-          </Link>
         </div>
-      </div>
+        <ButtonLink href="/contact">Start a conversation</ButtonLink>
+      </Container>
     </section>
   );
 }
 
-export function ServiceCards() {
+export function ServiceCards({ prefill = false }: { prefill?: boolean }) {
   return (
-    <div className="grid grid-cols-2 gap-6 tablet:grid-cols-1 tablet:gap-8">
-      {services.map((service) => (
-        <article
-          className="group/service rounded-[7px] border border-line p-9 compact:p-[1.7rem] phone:p-6 nth-2:border-navy nth-2:bg-navy nth-2:text-white [&>h3]:mb-[1.3rem] [&>h3]:max-w-[400px] [&>h3]:text-[2rem] tablet:[&>h3]:text-[1.85rem] [&>p]:max-w-[410px] nth-2:[&_p]:text-[#bac7de] [&>ul]:my-8 [&>ul]:list-none [&>ul]:border-t [&>ul]:border-line [&>ul]:p-0 [&_li]:border-b [&_li]:border-line [&_li]:py-[0.7rem] [&_li]:text-[0.9375rem] nth-2:[&_ul]:border-[#34415b] nth-2:[&_li]:border-[#34415b]"
-          key={service.number}
-        >
-          <div className="mb-10 flex items-center justify-between">
-            <span className="text-[0.875rem] font-semibold tracking-[0.06em] text-accent group-nth-2/service:text-[#a7c3ff]">
-              {service.number}
-            </span>
-            <span
-              className="grid size-[42px] place-items-center rounded-[5px] bg-[#eaf0ff] text-[1.5rem] text-accent group-nth-2/service:bg-[#273855] group-nth-2/service:text-[#b9ccff]"
-              aria-hidden="true"
-            >
-              {service.number === "01" ? "↔" : "▦"}
-            </span>
-          </div>
-          <h3>{service.title}</h3>
-          <p className="tablet:text-justify">{service.description}</p>
-          <ul>
-            {service.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <p className="mb-4 text-[0.875rem]">{service.audience}</p>
-          <Link
-            className="inline-block text-[0.9375rem] font-semibold text-accent underline decoration-1 underline-offset-[5px] hover:text-[#102f9d] group-nth-2/service:text-[#a7c3ff]"
-            href={`/contact?service=${service.number === "01" ? "website" : "application"}`}
-          >
-            Talk about{" "}
-            {service.number === "01" ? "a website" : "an application"}
-          </Link>
-        </article>
-      ))}
-    </div>
-  );
-}
-
-export function ProjectCards({
-  items = projects,
-  featured = false,
-}: {
-  items?: typeof projects;
-  featured?: boolean;
-}) {
-  return (
-    <div className="grid grid-cols-2 gap-10 tablet:grid-cols-1 tablet:gap-8">
-      {items.map((project) => {
-        const story = featured ? projectStories[project.slug] : undefined;
+    <div className="grid grid-cols-2 gap-[clamp(20px,3vw,32px)] tablet:grid-cols-1">
+      {services.map((service) => {
+        const dark = service.slug === "application";
         return (
           <article
-            data-project-card={project.slug}
-            className="group/project flex flex-col overflow-hidden rounded-[14px] border border-line bg-[var(--project-surface)] shadow-[0_14px_32px_-26px_#15203355] transition-colors duration-200 [--project-overlap:clamp(2rem,5vw,4rem)] [--project-surface:var(--color-paper)] hover:[--project-surface:#f9fbff]"
-            key={project.slug}
+            key={service.slug}
+            className={`flex flex-col rounded-panel p-[clamp(24px,4vw,48px)] ${dark ? "on-dark bg-navy text-white" : "bg-paper"}`}
           >
-            <Link
-              href={`/work/${project.slug}`}
-              className="block aspect-video overflow-hidden [mask-image:linear-gradient(to_bottom,#000_48%,rgba(0,0,0,0.55)_78%,transparent_100%)]"
+            <h3 className="mb-4 max-w-[16ch] text-[clamp(1.6rem,2.4vw,2.05rem)] leading-[1.18]">
+              {service.title}
+            </h3>
+            <p className="mb-7 max-w-[30em] text-[1.1875rem] max-sm:mb-5 phone:text-[1.0625rem]">
+              {service.description}
+            </p>
+            <h4 className="mb-2.5 font-sans text-[1rem] font-bold">
+              What it can include
+            </h4>
+            <p className="mb-6 hidden text-[1rem] max-sm:block">
+              {service.summary}
+            </p>
+            <ul className="mb-6 max-sm:hidden">
+              {service.items.map((item) => (
+                <li
+                  key={item}
+                  className={`relative border-t py-2.5 pl-6 text-[1.0625rem] before:absolute before:top-[1.15em] before:left-0.5 before:size-2 before:rounded-full before:bg-marigold phone:py-2 phone:text-[1rem] ${dark ? "border-white/20" : "border-line"}`}
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p
+              className={`mt-auto mb-6 text-[1rem] max-sm:hidden ${dark ? "text-[#cfd6e4]" : "text-bark"}`}
             >
-              <Image
-                src={project.image}
-                alt={`${project.name} interface`}
-                width={1280}
-                height={800}
-                sizes="(max-width: 800px) 100vw, 50vw"
-                className="h-full w-full object-cover object-top transition-transform duration-400 ease-[ease] group-hover/project:scale-[1.04]"
-              />
-            </Link>
-            <div className="relative z-[1] -mt-[var(--project-overlap)] flex flex-1 flex-col px-6 pb-6 [background:linear-gradient(to_bottom,transparent,var(--project-surface)_var(--project-overlap))]">
-              <h3 className="mb-[0.8rem] text-[1.7rem]">
-                <Link href={`/work/${project.slug}`}>{project.name}</Link>
-              </h3>
-              {story ? (
-                <>
-                  <p className="mb-3 text-[1.0625rem] font-semibold leading-[1.5] text-ink">
-                    {story.headline}
-                  </p>
-                  <p className="mb-5 max-w-[490px] text-[0.9375rem] tablet:text-justify">
-                    {story.summary}
-                  </p>
-                  <ul
-                    aria-label="Project focus"
-                    className="mb-5 flex flex-wrap gap-2"
-                  >
-                    {story.focus.map((focus) => (
-                      <li
-                        key={focus}
-                        className="rounded border border-line bg-wash px-2.5 py-1 text-[0.75rem] text-muted"
-                      >
-                        {focus}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mb-6 border-t border-line pt-4">
-                    <p className="text-[0.8125rem] font-semibold text-ink">
-                      {story.role}
-                    </p>
-                    <p className="mt-1 text-[0.8125rem]">{story.context}</p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="max-w-[490px] tablet:text-justify">
-                    {project.description}
-                  </p>
-                  <p className="mt-2 mb-5 text-[0.8125rem]">{project.type}</p>
-                </>
-              )}
-              <Link
-                className="mt-auto self-start text-[0.9375rem] font-semibold text-accent underline decoration-1 underline-offset-[5px] hover:text-[#102f9d]"
-                href={`/work/${project.slug}`}
-              >
-                {story
-                  ? `View ${project.name === "GynePro" ? "the GynePro project" : "the application"}`
-                  : "Explore the project"}{" "}
-                <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
+              {service.audience}
+            </p>
+            <PrefillLink
+              service={service.slug}
+              enabled={prefill}
+              className={`${dark ? buttonStyles.outlineOnDark : buttonStyles.outline} self-start`}
+            >
+              {service.action}
+            </PrefillLink>
           </article>
         );
       })}
@@ -210,16 +155,121 @@ export function ProjectCards({
   );
 }
 
+/*
+ * A live site shown as it appears on a computer, with the phone view
+ * overlapping its lower corner. The padding leaves room for the overlap.
+ */
+export function DevicePair({
+  project,
+  sizes,
+  priority = false,
+  className = "",
+}: {
+  project: Project;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={`relative ${project.mobileImage ? "pr-[13%] pb-[7%]" : ""} ${className}`}>
+      <div className="overflow-hidden rounded-card border border-line bg-oat-deep shadow-[0_10px_30px_-18px_rgb(35_38_43/0.35)]">
+        <Image
+          src={project.image}
+          alt={`${project.name} website on a computer`}
+          width={1800}
+          height={1125}
+          sizes={sizes}
+          priority={priority}
+          className="aspect-[16/10] w-full object-cover object-top"
+        />
+      </div>
+      {project.mobileImage && (
+        <Image
+          src={project.mobileImage}
+          alt={`${project.name} website on a phone`}
+          width={780}
+          height={1520}
+          sizes="(max-width: 640px) 25vw, 12vw"
+          priority={priority}
+          className="absolute right-0 bottom-0 aspect-[9/17] w-[27%] rounded-[14px] border-4 border-white object-cover object-top shadow-[0_12px_28px_-10px_rgb(35_38_43/0.35)] outline outline-line max-sm:rounded-[10px] max-sm:border-[3px]"
+        />
+      )}
+    </div>
+  );
+}
+
+const projectLabel: Record<string, string> = {
+  "Professional project": "Built frontend and backend, delivered through an employer",
+  "Personal project": "Personal project",
+  "Co-built product": "Co-built product, in development",
+};
+
+export function ProjectCards({ items = projects }: { items?: Project[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-x-[clamp(24px,4vw,48px)] gap-y-[clamp(36px,5vw,56px)] tablet:grid-cols-1">
+      {items.map((project) => (
+        <li
+          key={project.slug}
+          data-project-card={project.slug}
+          className="group/project relative"
+        >
+          {project.mobileImage ? (
+            <DevicePair
+              project={project}
+              sizes="(max-width: 800px) 90vw, 45vw"
+              className="mb-[18px]"
+            />
+          ) : (
+            <div className="mb-[18px] overflow-hidden rounded-card border border-line bg-oat-deep">
+              <Image
+                src={project.image}
+                alt={`${project.name} interface`}
+                width={1280}
+                height={720}
+                sizes="(max-width: 800px) 100vw, 50vw"
+                className="aspect-video w-full object-cover object-top transition-transform duration-500 group-hover/project:scale-[1.015]"
+              />
+            </div>
+          )}
+          <p className="mb-1.5 text-[0.9375rem] font-semibold text-navy">
+            {projectLabel[project.type] ?? project.type}
+          </p>
+          <h3 className="mb-2">
+            <Link
+              href={`/work/${project.slug}`}
+              className="after:absolute after:inset-0 after:rounded-card hover:underline hover:decoration-marigold hover:decoration-2 hover:underline-offset-[5px] focus-visible:shadow-none focus-visible:outline-none"
+            >
+              {project.name}
+            </Link>
+          </h3>
+          <p className="max-w-[36em] text-[1.0625rem] text-bark">
+            {project.description}
+          </p>
+          <span className="pointer-events-none absolute inset-0 rounded-card outline-3 outline-offset-8 outline-transparent group-has-[a:focus-visible]/project:outline-navy" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Process() {
   return (
-    <ol className="m-0 grid list-none grid-cols-4 gap-8 p-0 compact:gap-[1.2rem] tablet:grid-cols-2 tablet:gap-8 phone:grid-cols-1 [&>li]:border-t [&>li]:border-line [&>li]:pt-[1.4rem] [&_h3]:mt-[1.8rem] [&_h3]:mb-4 [&_h3]:text-[1.25rem] [&_h3]:leading-[1.25] [&_h3]:tracking-[-0.025em] phone:[&_h3]:mt-4 [&_p]:mb-0 [&_p]:text-[0.9375rem]">
+    <ol className="list-none">
       {steps.map((step, index) => (
-        <li key={step.title}>
-          <span className="text-[0.875rem] font-semibold tracking-[0.06em] text-accent group-nth-2/service:text-[#a7c3ff]">
-            0{index + 1}
+        <li
+          key={step.title}
+          className="grid grid-cols-[56px_minmax(0,1fr)] gap-x-5 border-t border-line py-[26px] last:border-b max-sm:grid-cols-[44px_minmax(0,1fr)] max-sm:gap-x-3 max-sm:py-[18px]"
+        >
+          <span
+            aria-hidden="true"
+            className="row-span-2 grid size-11 place-items-center rounded-full bg-sage font-display text-[1.25rem] leading-none text-navy"
+          >
+            {index + 1}
           </span>
-          <h3>{step.title}</h3>
-          <p className="tablet:text-justify">{step.text}</p>
+          <h3 className="mb-1.5 pt-1.5 text-[1.4rem] leading-[1.25]">
+            {step.title}
+          </h3>
+          <p className="max-w-[34em]">{step.text}</p>
         </li>
       ))}
     </ol>
@@ -227,23 +277,19 @@ export function Process() {
 }
 
 export function PageIntro({
-  eyebrow,
   title,
   children,
 }: {
-  eyebrow: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="pt-20 pb-16 tablet:pt-12 tablet:pb-10 [&>h1]:mb-[1.6rem] [&>h1]:max-w-[1050px] [&>h1]:text-[clamp(3rem,5.5vw,5.5rem)] tablet:[&>h1]:text-[clamp(2.8rem,8vw,4.5rem)] mx-auto w-[min(1240px,calc(100%-96px))] compact:w-[calc(100%-64px)] tablet:w-[calc(100%-40px)]">
-      <p className="mb-[1.3rem] text-[0.875rem] font-semibold tracking-[0.06em] text-accent">
-        {eyebrow}
-      </p>
-      <h1>{title}</h1>
-      <div className="max-w-[640px] text-[1.125rem] [&>p:last-child]:mb-0">
+    <Container className="pt-[clamp(40px,7vw,88px)] pb-[clamp(36px,6vw,72px)]">
+      <h1 className="mb-6 max-w-[20ch]">{title}</h1>
+      <div className="max-w-[36em] text-[1.1875rem] phone:text-[1.0625rem] [&>p+p]:mt-4">
         {children}
       </div>
-    </section>
+    </Container>
   );
 }
+

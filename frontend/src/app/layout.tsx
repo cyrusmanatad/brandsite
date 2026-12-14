@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { Inter, Lora } from "next/font/google";
+import { Figtree, Young_Serif } from "next/font/google";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/site";
 import "./globals.css";
 
-const inter = Inter({
+const figtree = Figtree({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-figtree",
 });
-const lora = Lora({
+const youngSerif = Young_Serif({
   subsets: ["latin"],
+  weight: "400",
   display: "swap",
-  variable: "--font-lora",
+  variable: "--font-young-serif",
 });
 
 const origin = process.env.SITE_URL || "http://localhost:3000";
@@ -38,10 +39,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${lora.variable}`}>
+    <html
+      lang="en"
+      className={`${figtree.variable} ${youngSerif.variable}`}
+    >
       <body>
         <a
-          className="fixed -top-[100px] left-4 z-[99] bg-accent px-4 py-3 text-white focus:top-4"
+          className="fixed -top-[100px] left-4 z-[99] rounded-control bg-navy px-[18px] py-3 font-semibold text-white focus:top-4"
           href="#main"
         >
           Skip to content
