@@ -1,43 +1,40 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
+import Link from "next/link";
 import Image from "next/image";
 import { ContactBanner, PageIntro } from "@/components/site";
-import { ButtonLink, Container } from "@/components/ui";
+import { ButtonLink, Container, textLink, quietAction } from "@/components/ui";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Meet Cyrus Manatad, an independent full-stack developer with 8+ years of experience in websites, APIs, and business applications.",
-};
+export const metadata = pageMetadata("/about");
 
 const roles = [
   {
     years: "2026–present",
     title: "Full Stack Developer",
     company: "FYB Technologies, Inc.",
-    text: "Platform integrations and a React back office, with work on transaction performance, user management, and access control.",
+    text: "Platform integrations and React-based back-office development, including transaction performance, user management, and access control.",
   },
   {
     years: "2019–2025",
     title: "Programmer / Analyst II",
     company: "Vertere Global Solutions Inc.",
-    text: "Web applications and APIs, third-party integrations, containerized development, and deployment workflows.",
+    text: "Web application and API development, third-party integrations, containerised development environments, and deployment workflows.",
   },
   {
     years: "2018–2019",
     title: "PHP Programmer",
     company: "Diversified Technology Solutions Inc.",
-    text: "Recruitment automation and HR management applications.",
+    text: "Development of recruitment automation and human resource management applications.",
   },
 ];
 
 export default function About() {
   return (
     <>
-      <PageIntro title="Hi, I’m Cyrus.">
+      <PageIntro title="About Cyrus">
         <p>
-          I’m a full-stack developer helping local businesses build useful
-          websites and applications. When you work with me, you talk directly
-          to the person building your project.
+          I’m a business-focused software developer with over eight years of
+          professional experience building websites, applications, and
+          integrations.
         </p>
       </PageIntro>
       <section aria-labelledby="note-title" className="pb-[var(--section)]">
@@ -53,40 +50,60 @@ export default function About() {
           />
           <div>
             <h2 id="note-title" className="mb-6">
-              Something practical, built around you
+              From websites to business applications
             </h2>
             <div className="max-w-[34em] space-y-5">
               <p>
-                Over the past eight years, I’ve worked on corporate websites,
-                custom content management systems, transactional applications,
-                and API integrations.
+                My development career has taken me from building PHP-based
+                applications and{" "}
+                <Link href="/#corporate-title" className={textLink}>
+                  corporate websites
+                </Link>{" "}
+                to working on transactional systems, platform integrations, and
+                business software.
               </p>
               <p>
-                My background spans PHP and Node.js development, with React and
-                Vue on the frontend. I’ve also worked with enterprise
-                authentication, databases, and deployment infrastructure.
+                I’ve worked across frontend and backend development, using
+                technologies including Laravel, CodeIgniter, Node.js, React,
+                Vue, and relational databases. My experience also includes API
+                integrations, authentication, and deployment workflows.
               </p>
               <p>
-                For a local business, that experience starts with a simple
-                question: what would make your customers’ experience or your
-                team’s working day better?
+                Alongside my professional work, I build{" "}
+                <Link href="/work" className={textLink}>
+                  personal applications
+                </Link>
+                and lead the full-stack development of{" "}
+                <Link href="/work/weavdash" className={textLink}>
+                  WeavDash
+                </Link>{" "}
+                with a partner.
               </p>
               <p>
-                I work directly with you to understand the problem, define the
-                scope, and build something your business can use. Before
-                anything is built, we agree in writing on what’s included.
+                When working with a business, I start by understanding how
+                things operate today, where the difficulties are, and what the
+                software needs to accomplish. From there, we can decide what
+                makes sense to build.
               </p>
             </div>
-            <ButtonLink href="/contact" className="mt-8">
-              Tell me about your business
-            </ButtonLink>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <ButtonLink href="/contact">
+                Tell me about your project
+              </ButtonLink>
+              <Link className={quietAction} href="/services">
+                Explore my services
+              </Link>
+            </div>
           </div>
         </Container>
       </section>
-      <section aria-labelledby="background-title" className="pb-[var(--section)]">
+      <section
+        aria-labelledby="background-title"
+        className="pb-[var(--section)]"
+      >
         <Container>
           <h2 id="background-title" className="mb-[clamp(28px,4vw,48px)]">
-            Where I’ve worked
+            Professional experience
           </h2>
           <ol>
             {roles.map((role) => (

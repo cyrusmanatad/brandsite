@@ -1,28 +1,25 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { ContactBanner, PageIntro, ProjectCards } from "@/components/site";
 import { TechnologySection } from "@/components/technology-section";
 import { Container } from "@/components/ui";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description:
-    "WeavDash, a co-built SaaS product in development; personal business applications; and corporate websites for GynePro, pH Care, Lactezin, and Fortima.",
-};
+export const metadata = pageMetadata("/work");
 
 export default function Work() {
   return (
     <>
-      <PageIntro title="Things I’ve built">
+      <PageIntro title="Selected development work">
         <p>
-          A SaaS product I’m building with a partner, applications I built as
-          personal projects, and four corporate websites I built on both the
-          frontend and backend while working for an employer.
+          Explore corporate websites I built through an employer, personal
+          business applications, and a SaaS product I’m developing with a
+          partner. Each project includes my contribution, the functionality, and
+          the technologies behind it.
         </p>
       </PageIntro>
-      <Container className="pb-[var(--section)]">
+      <Container>
         <ProjectCards />
       </Container>
-      <TechnologySection defaultOpen />
+      <TechnologySection />
       <ContactBanner />
     </>
   );

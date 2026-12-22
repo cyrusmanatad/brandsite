@@ -1,20 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { InquiryForm } from "@/components/inquiry-form";
 import { PageIntro } from "@/components/site";
 import { Container, textLink } from "@/components/ui";
-import { email } from "@/lib/content";
+import { email, nextSteps } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Let’s Talk",
-  description:
-    "Tell Cyrus about your business website or custom application project. Start with your goals, current workflow, and what you want to improve.",
-};
-
-const nextSteps = [
-  "We talk about your goals and how things work today.",
-  "I suggest a practical approach.",
-  "You receive a written scope and quote before any work starts.",
-];
+export const metadata = pageMetadata("/contact");
 
 export default async function Contact({
   searchParams,
@@ -29,14 +19,14 @@ export default async function Contact({
     : "";
   return (
     <>
-      <PageIntro title="Tell me a little about your business">
+      <PageIntro title="Tell me about your project">
         <p>
-          You don’t need a technical brief. A few sentences about your business
-          and what you’d like to improve is enough. I’ll read it myself and
-          reply by email.
+          Whether you need a website, a custom application, or improvements to
+          an existing system, tell me what you’re working on and what you’d like
+          to change.
         </p>
       </PageIntro>
-      <Container className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-[clamp(28px,6vw,88px)] pb-[var(--section)] tablet:grid-cols-1">
+      <Container className="grid items-start gap-[clamp(32px,6vw,96px)] pb-[var(--section)] lg:grid-cols-[minmax(0,1fr)_min(56%,624px)]">
         <aside aria-labelledby="next-title">
           <h2 id="next-title" className="mb-5 text-[1.75rem] leading-[1.2]">
             What happens next

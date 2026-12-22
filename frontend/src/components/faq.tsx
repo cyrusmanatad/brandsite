@@ -9,9 +9,11 @@ export function Faq() {
           key={faq.question}
           className="group border-t border-sage-line last:border-b"
         >
-          <summary className="flex min-h-[72px] cursor-pointer list-none items-center justify-between gap-6 py-5 max-sm:min-h-16 max-sm:py-4 font-display text-[1.3rem] leading-[1.3] phone:text-[1.18rem] [&::-webkit-details-marker]:hidden">
-            <span className="group-hover:underline group-hover:decoration-navy group-hover:decoration-[1.5px] group-hover:underline-offset-[5px]">
-              {faq.question}
+          <summary className="flex min-h-[72px] cursor-pointer list-none items-center justify-between gap-6 py-5 max-sm:min-h-14 max-sm:py-2.5 max-sm:gap-3 font-display text-[1.3rem] leading-[1.3] phone:text-[1.0625rem] [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="group-hover:curved-underline">
+                {faq.question}
+              </span>
             </span>
             <span
               aria-hidden="true"

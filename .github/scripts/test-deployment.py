@@ -33,7 +33,8 @@ elif name=='docker':
     if 'config' in args:
         if scenario=='missing-key': sys.exit(1)
         if '--format' in args:
-            print(json.dumps({'services':{'brandsite-backend':{'environment':{
+            print(json.dumps({'services':{'brandsite-mail':{'environment':{}},'brandsite-backend':{'environment':{
+                'INQUIRY_NOTIFICATION_TO':'owner@example.com' if scenario=='missing-smtp' else '',
                 'APP_KEY':'base64:'+'YQ==' if scenario=='invalid-key' else 'base64:'+'YWFh'*10+'YWE=',
                 'DB_USERNAME':'postgres' if scenario=='admin-role' else ('brandsite_user' if scenario=='renamed-role' else 'brandsite_app'),
                 'DB_PASSWORD':'fixture-only', 'DB_SCHEMA':'brandsite', 'APP_URL':'https://cyrusmanatad.com'
@@ -50,6 +51,8 @@ elif name=='docker':
     elif 'migrate' in args:
         if scenario=='migration': sys.exit(1)
     elif 'tar' in args: print('fixture-storage')
+    elif 'schedule:list' in args:
+        if scenario != 'missing-retention': print('0 0 * * * php artisan model:prune')
     elif 'exec' in args:
         if scenario=='internal-health': sys.exit(1)
     elif 'inspect' in args:
@@ -91,7 +94,7 @@ class DeploymentTests(unittest.TestCase):
             if before_stop:
                 self.assertEqual(stops, [])
             for args in stops:
-                self.assertEqual(args[-1], "brandsite-nginx")
+                self.assertEqual(args[-3:], ["brandsite-scheduler", "brandsite-mail", "brandsite-nginx"])
             self.assertFalse(any("build" in args for command, args in calls if command == "docker"))
             if expected_success:
                 self.assertIn(f"BACKEND_IMAGE={BACKEND}", (work / ".env.images").read_text())
@@ -106,13 +109,13 @@ class DeploymentTests(unittest.TestCase):
         self.exercise("renamed-role", expected_success=True)
 
     def test_failures_leave_ingress_running_before_backup(self):
-        for scenario in ("changed-tag", "missing-key", "invalid-key", "admin-role",
+        for scenario in ("changed-tag", "missing-smtp", "missing-key", "invalid-key", "admin-role",
                          "registry-permission", "missing-image", "public-access", "wrong-revision"):
             with self.subTest(scenario=scenario):
                 self.exercise(scenario, before_stop=True)
 
     def test_failures_after_downtime_never_record_success(self):
-        for scenario in ("backup", "storage-backup", "migration", "internal-health", "http-timeout", "wrong-running-image"):
+        for scenario in ("backup", "storage-backup", "migration", "missing-retention", "internal-health", "http-timeout", "wrong-running-image"):
             with self.subTest(scenario=scenario):
                 self.exercise(scenario)
 

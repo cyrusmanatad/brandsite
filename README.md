@@ -44,17 +44,56 @@ Visit http://localhost:3000. Next.js proxies form submissions to Laravel from th
 3. Copy `frontend/.env.example` to `frontend/.env.local`; run `npm ci` from `frontend/`.
 4. Start the database, run migrations, and start both servers as above.
 
+## Optional Google Analytics 4
+
+Create a GA4 Web stream for the public HTTPS domain. Disable Enhanced measurement on that stream to avoid duplicate history-based page views and automatic form tracking. Leave user-provided data collection off. The site includes the Google tag, so installing another tag is unnecessary.
+
+Set the public `G-…` measurement ID as the GitHub Actions repository variable `NEXT_PUBLIC_GA_MEASUREMENT_ID` before building a release. Next.js embeds it in the frontend image at build time. Changing or removing it requires a fresh build and deployment. Leave it empty for local development. Never put a secret or API key in a public variable.
+
+Visitors choose whether to allow analytics and can change that choice in the footer. The site loads the tag after opt-in. It sends `page_view` on known page paths without query strings or fragments and `generate_lead` after the inquiry API accepts a submission. Check both events in GA4 Realtime after deployment and mark `generate_lead` as a key event.
+
+## Optional Cloudflare Web Analytics
+
+In Cloudflare Web Analytics, select the site for `cyrusmanatad.com`. In Manage site, choose **Enable with JS Snippet installation** for a proxied domain. Automatic injection bypasses the website’s consent control. Do not install a second beacon through a separate tag manager.
+
+Copy only the public 32-character hexadecimal `token` from `data-cf-beacon` into the GitHub Actions repository variable `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN`. Never use an account API token. A fresh frontend release applies changes. Leave the variable empty to disable the integration.
+
+The footer offers a shared opt-in for the configured providers. Changing the provider combination asks for a new choice. Withdrawing consent reloads the page to unload Cloudflare’s navigation listeners. After deployment, verify a clean browser loads no beacon before opt-in and one beacon after allowing. Navigate to another page, switch tabs, and check Cloudflare Web Analytics for the visit.
+
 ## Content and inquiries
 
 Edit shared services, selected projects, process steps, and FAQs in `frontend/src/lib/content.ts`. Homepage and biography copy live in their page files. The project screenshots and profile photograph came from Cyrus’s existing portfolio. GynePro, pH Care, Lactezin, and Fortima are labeled professional projects; the vendor platform and trading application are labeled personal projects.
 
-Inquiries are saved to PostgreSQL with a consent timestamp. The API has no public list or read endpoint. Owner email notifications and an admin interface are not included in this first version. To inspect local inquiries without exposing them through the website:
+Inquiries are saved to PostgreSQL with a consent timestamp. The API has no public list or read endpoint. Owner notifications are optional. There is no admin interface. To inspect local inquiries without exposing them through the website:
 
 ```bash
 docker compose exec db psql -U brandsite -d brandsite -c 'SELECT id, name, email, service, created_at FROM inquiries ORDER BY created_at DESC;'
 ```
 
 The public form includes a hidden spam trap and server validation. Laravel limits requests by backend-visible IP to 10 per minute; a deployment behind Next.js shares that limit unless trusted proxy/client-IP handling is configured. Add a deployment-aware abuse control before opening the form to high-volume public traffic.
+
+### Brevo inquiry notifications
+
+Only new submissions queue email, and only when `INQUIRY_NOTIFICATION_TO` is set. To enable at release, set these in the private production `.env.prod` and verify the privacy notice matches the active settings.
+
+- Set `INQUIRY_NOTIFICATION_TO` to `cyrusmanatad227@gmail.com`.
+- Set `MAIL_USERNAME` to the Brevo SMTP login and `MAIL_PASSWORD` to its SMTP key. Keep both out of Git and chat.
+
+Production Compose gives the SMTP credentials only to `brandsite-mail`. This worker runs the backend image, reads the `inquiries` database queue and uses Brevo SMTP with STARTTLS on port 587. Recreate both the backend and worker when changing settings. Messages come from `notifications@cyrusmanatad.com`. Reply-To is the visitor’s address. Clearing the recipient stops new jobs. Pending jobs retain their original recipient.
+
+Delivery retries after one minute and then five minutes. Inspect failed jobs privately with `php artisan queue:failed --no-interaction` inside the worker. After correcting the issue, use `php artisan queue:retry <uuid> --no-interaction` for the affected job. A queue insertion failure leaves the inquiry in PostgreSQL and logs its ID for manual follow-up. No message is queued in that case.
+
+### Inquiry retention
+
+Production Compose runs Laravel’s scheduler in `brandsite-scheduler`. Every day at 00:00 UTC (08:00 in the Philippines), it permanently deletes website inquiry records that have reached three calendar months since `created_at`. Updates do not restart the clock. The first run also covers existing expired records. A missed run catches up at the next scheduled time.
+
+Preview the eligible count from `backend/` against the intended database without deleting records.
+
+```bash
+php artisan model:prune --model='App\Models\Inquiry' --pretend --no-interaction
+```
+
+The privacy notice covers this database schedule. Cyrus manually deletes inquiry emails in Gmail when they are no longer needed for an active discussion or project. Provider records and backups have separate retention settings. Restoring a backup may restore expired inquiries until the scheduler runs again.
 
 ## Verification
 
@@ -180,9 +219,9 @@ git checkout --detach "$rollback_commit"
 rollback_compose=(docker compose --env-file .env.prod --env-file releases/SELECTED.images -f docker-compose.prod.yml)
 "${rollback_compose[@]}" config --quiet
 "${rollback_compose[@]}" --profile tools pull --policy always
-"${rollback_compose[@]}" stop brandsite-nginx
+"${rollback_compose[@]}" stop brandsite-scheduler brandsite-mail brandsite-nginx
 "${rollback_compose[@]}" run --rm --no-deps -T brandsite-backend php artisan optimize:clear --no-interaction
-"${rollback_compose[@]}" up -d --no-build --pull never --force-recreate brandsite-backend brandsite-frontend brandsite-nginx
+"${rollback_compose[@]}" up -d --no-build --pull never --force-recreate brandsite-backend brandsite-mail brandsite-scheduler brandsite-frontend brandsite-nginx
 ```
 
 Repeat the deployment script's database, running-image and internal/public HTTP checks before copying the selected `.images` file to `.env.images` and recording a new verified current manifest. Schema recovery is a separate decision; use the scoped procedure below if application rollback cannot safely use the migrated database.
@@ -205,7 +244,7 @@ docker compose --env-file .env.prod --env-file .env.images -f docker-compose.pro
 
 Check out the matching application release and select its retained image digests, clear stale Laravel runtime caches with `php artisan optimize:clear` through the backend container, then restart the three services with `up --no-build --pull never`. Never run `migrate:fresh`, seeders, or PHPUnit against production. Test recovery in a disposable database before relying on the backups.
 
-The pull-only migration is implemented locally. Image publication, private pull access and an observed live deployment are pending. Cyrus created the restricted brandsite_user role and its brandsite schema in bentador_db, and corrected the production database name. Read-only verification confirmed the configured role/password authenticate in bentador_db, resolve to brandsite and have no administrator privileges or public-table access. GHCR login and root-domain edge blocks were confirmed after Cyrus configured them; the existing Cloudflare Origin certificate covers the root domain and wildcard. Public HTTPS currently returns 502 while Brandsite containers are absent; the first deployment must verify successful application responses and actual private-image pulls. Owner inquiry notifications and an authenticated management interface remain future work. Confirm public contact details and the privacy notice before launching.
+The pull-only migration is implemented locally. Image publication, private pull access and an observed live deployment are pending. Cyrus created the restricted brandsite_user role and its brandsite schema in bentador_db, and corrected the production database name. Read-only verification confirmed the configured role/password authenticate in bentador_db, resolve to brandsite and have no administrator privileges or public-table access. GHCR login and root-domain edge blocks were confirmed after Cyrus configured them; the existing Cloudflare Origin certificate covers the root domain and wildcard. Public HTTPS currently returns 502 while Brandsite containers are absent; the first deployment must verify successful application responses and actual private-image pulls. An authenticated management interface remains future work. Confirm public contact details and the privacy notice before launching.
 
 Migration verification commands (from the repository root):
 

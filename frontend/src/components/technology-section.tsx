@@ -1,64 +1,61 @@
-"use client";
-
-import { useId, useState } from "react";
-import { Container, buttonStyles } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { technologyGroups } from "@/lib/technologies";
 
-/* Tools are secondary for most visitors, so they sit behind a disclosure. */
-export function TechnologySection({
-  defaultOpen = false,
-}: {
-  defaultOpen?: boolean;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const panelId = useId();
-
+export function TechnologySection() {
   return (
     <section
       id="technologies"
       aria-labelledby="technologies-title"
-      className="scroll-mt-28 pb-[var(--section)]"
+      className="py-20 text-[#262523] max-sm:py-8"
     >
-      <Container>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] items-center gap-x-10 gap-y-4 border-y border-line py-7 compact:grid-cols-1 max-sm:py-5">
-          <h2 id="technologies-title" className="text-[1.6rem] leading-[1.2]">
-            If you’re curious about the tools
-          </h2>
-          <p className="text-[1.0625rem] text-bark">
-            I choose tools based on what your project needs, the systems you
-            already have, and how it will be supported.
+      <Container id="tools">
+        <div className="mb-12 max-w-2xl max-sm:mb-5">
+          <p className="mb-2 text-xs font-bold tracking-widest text-[#94620C] uppercase">
+            {"// Technology"}
           </p>
-          <button
-            type="button"
-            className={`${buttonStyles.outline} justify-self-start ${open ? "bg-navy text-white" : ""}`}
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => setOpen(!open)}
+          <h2
+            id="technologies-title"
+            className="mb-3 text-3xl tracking-tight sm:text-4xl"
           >
-            {open ? "Hide the tools" : "Show the tools I use"}
-          </button>
+            The tools behind my work
+          </h2>
+          <p className="text-sm text-[#5C5852] sm:text-base">
+            My core strengths are frontend and backend development, including
+            databases and integrations. I also handle deployment and hosting. I
+            recommend tools that fit your existing systems, budget, and
+            maintenance needs.
+          </p>
         </div>
-        <div
-          id={panelId}
-          role="region"
-          aria-labelledby="technologies-title"
-          hidden={!open}
-          className="grid grid-cols-3 gap-8 pt-8 pb-2 tablet:grid-cols-1 tablet:gap-6"
-        >
-          {technologyGroups.map((group) => (
-            <div key={group.title}>
-              <h3 className="mb-1 text-[1.3rem]">{group.title}</h3>
-              <p className="text-[1rem] text-bark">{group.description}</p>
+        <div className="grid gap-3 sm:gap-6 md:grid-cols-3">
+          {technologyGroups.map((group, index) => (
+            <div
+              key={group.title}
+              className="rounded-2xl border border-[#262523]/10 bg-white p-4 lg:p-7"
+            >
+              <div className="mb-1 flex items-center justify-between gap-2 sm:mb-3">
+                <h3 className="text-lg tracking-normal text-[#162642]">
+                  {group.title}
+                </h3>
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-xs font-bold text-[#94620C]"
+                >
+                  /0{index + 1}
+                </span>
+              </div>
+              <p className="mb-3 text-xs text-[#5C5852] sm:mb-5">
+                {group.description}
+              </p>
               <ul
                 aria-label={`${group.title} tools`}
-                className="mt-3 flex flex-wrap gap-x-1 text-[1rem] leading-[1.75]"
+                className="flex flex-wrap gap-1.5 sm:gap-2"
               >
-                {group.items.map((item, index) => (
-                  <li key={item}>
+                {group.items.map((item) => (
+                  <li
+                    key={item}
+                    className="rounded-md bg-[#F6F2EA] px-2 py-0.5 text-xs font-medium sm:px-2.5 sm:py-1"
+                  >
                     {item}
-                    {index < group.items.length - 1 && (
-                      <span aria-hidden="true">,</span>
-                    )}
                   </li>
                 ))}
               </ul>
