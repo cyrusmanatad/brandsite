@@ -55,6 +55,7 @@ services:
     environment:
       SITE_URL: ${SITE_URL}
       LARAVEL_API_URL: http://brandsite-nginx:8080
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
     networks: [app]
   brandsite-nginx:
     image: nginx:alpine

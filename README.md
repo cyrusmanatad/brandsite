@@ -70,7 +70,16 @@ Inquiries are saved to PostgreSQL with a consent timestamp. The API has no publi
 docker compose exec db psql -U brandsite -d brandsite -c 'SELECT id, name, email, service, created_at FROM inquiries ORDER BY created_at DESC;'
 ```
 
-The public form includes a hidden spam trap and server validation. Laravel limits requests by backend-visible IP to 10 per minute; a deployment behind Next.js shares that limit unless trusted proxy/client-IP handling is configured. Add a deployment-aware abuse control before opening the form to high-volume public traffic.
+The public form includes a hidden spam trap, server validation and Cloudflare Turnstile. Laravel limits requests by backend-visible IP to 10 per minute; a deployment behind Next.js shares that limit unless trusted proxy/client-IP handling is configured.
+
+### Turnstile
+
+The form renders a managed Turnstile widget (`appearance: interaction-only`, action `inquiry`) and sends its single-use token as `cf-turnstile-response`. The Next.js proxy verifies the token with Cloudflare's siteverify API, checks the hostname against `SITE_URL`, strips the token and only then forwards the inquiry to Laravel. If Cloudflare cannot be reached, the proxy rejects the inquiry with a 503 (fail closed).
+
+- Public site key: GitHub Actions repository variable `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. It is inlined at build time, so a fresh frontend release applies changes.
+- Secret key: `TURNSTILE_SECRET_KEY` in the private production `.env.prod`, passed to the frontend container at runtime. Keep it out of Git and chat. After changing it, recreate only the frontend container.
+- Set both together. With no secret the check is off; a secret without a site key in the build rejects every inquiry.
+- Locally, leave both blank, or use Cloudflare's always-pass test keys listed in `frontend/.env.example`. Test keys report the hostname `example.com`, so leave `SITE_URL` empty when using them.
 
 ### Brevo inquiry notifications
 

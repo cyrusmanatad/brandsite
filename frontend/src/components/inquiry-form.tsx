@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useInquiryPrefill } from "@/components/inquiry-prefill";
+import { Turnstile, turnstileSiteKey } from "@/components/turnstile";
 
 const label = "block min-w-0 text-xs font-semibold text-[#162642]";
 const control =
@@ -32,6 +33,8 @@ export function InquiryForm({
   const formRef = useRef<HTMLFormElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const prefill = useInquiryPrefill()?.prefill;
+  const [verified, setVerified] = useState(false);
+  const resetTurnstile = useRef<(() => void) | null>(null);
 
   // Picker and service links fill in the form without overwriting typed text.
   useEffect(() => {
@@ -53,6 +56,14 @@ export function InquiryForm({
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    if (turnstileSiteKey && !verified) {
+      setState("error");
+      setErrors({});
+      setMessage(
+        "The security check has not finished yet. Please wait a moment and send again, or email me directly if this keeps happening.",
+      );
+      return;
+    }
     setState("sending");
     setErrors({});
     setMessage("");
@@ -83,6 +94,9 @@ export function InquiryForm({
           ? error.message
           : "Please try again or email me directly.",
       );
+    } finally {
+      // Each Turnstile token works once, so request a new one.
+      resetTurnstile.current?.();
     }
   }
 
@@ -242,6 +256,7 @@ export function InquiryForm({
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+      <Turnstile onChange={setVerified} resetRef={resetTurnstile} />
       <p className="my-4 text-xs leading-relaxed text-bark">
         Your budget helps me suggest a practical approach. The final cost
         depends on the agreed scope.

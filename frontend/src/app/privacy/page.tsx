@@ -53,14 +53,17 @@ export default function Privacy() {
           <li>Understand your project and business requirements.</li>
           <li>Prepare proposals, estimates and service recommendations.</li>
           <li>Communicate with you about your inquiry or project.</li>
-          <li>Maintain the availability, reliability and security of the website.</li>
+          <li>
+            Maintain the availability, reliability and security of the website.
+          </li>
           <li>Meet applicable legal obligations.</li>
         </ul>
         <p>Submitting an inquiry does not subscribe you to marketing emails.</p>
         <h2>Legal basis for processing</h2>
         <p>
           I process personal information under the Philippine Data Privacy Act
-          of 2012 (Republic Act No. 10173) and other applicable privacy requirements.
+          of 2012 (Republic Act No. 10173) and other applicable privacy
+          requirements.
         </p>
         <p>
           When you request information about my services, I may process your
@@ -96,6 +99,12 @@ export default function Privacy() {
         <p>
           Cloudflare helps deliver and protect the website and may process
           technical information about your visit.
+        </p>
+        <p>
+          When you use the inquiry form, Cloudflare Turnstile checks that the
+          submission comes from a person rather than an automated program. To do
+          this, Cloudflare processes technical information about your browser
+          and device.
         </p>
         <p>
           When email notifications are enabled, Brevo processes your contact
@@ -156,8 +165,8 @@ export default function Privacy() {
         </p>
         <p>
           Hosting and infrastructure providers may also process technical
-          request information to maintain availability, investigate problems
-          and protect the website against security threats.
+          request information to maintain availability, investigate problems and
+          protect the website against security threats.
         </p>
         <h3 className="mt-6 mb-3">Visitor analytics</h3>
         {analyticsId && (
@@ -171,8 +180,8 @@ export default function Privacy() {
         {cloudflareToken && (
           <p>
             If you allow analytics, Cloudflare Web Analytics measures page
-            visits and website performance, including how quickly pages load
-            and respond.
+            visits and website performance, including how quickly pages load and
+            respond.
           </p>
         )}
         {analyticsId || cloudflareToken ? (
@@ -184,8 +193,8 @@ export default function Privacy() {
             <p>
               The website saves your analytics preference in your browser’s
               local storage when available. You can change your preference or
-              withdraw consent at any time through <strong>Analytics settings</strong>{" "}
-              in the footer.
+              withdraw consent at any time through{" "}
+              <strong>Analytics settings</strong> in the footer.
               {cloudflareToken &&
                 " Withdrawing consent reloads the page, so please save any unfinished message first."}
             </p>
@@ -224,19 +233,23 @@ export default function Privacy() {
             National Privacy Commission
           </a>{" "}
           to learn more about your rights or{" "}
-          <a className={textLink} href="https://privacy.gov.ph/file-a-complaint-2/">
+          <a
+            className={textLink}
+            href="https://privacy.gov.ph/file-a-complaint-2/"
+          >
             file a complaint
           </a>
           .
         </p>
         <h2>Changes to this Privacy Policy</h2>
         <p>
-          I may update this Privacy Policy to reflect changes to the website,
-          my data processing practices, service providers or applicable legal
+          I may update this Privacy Policy to reflect changes to the website, my
+          data processing practices, service providers or applicable legal
           requirements.
         </p>
         <p>
-          The latest version will be available on this page with its revision date.
+          The latest version will be available on this page with its revision
+          date.
         </p>
         <h2>Contact</h2>
         <p>
