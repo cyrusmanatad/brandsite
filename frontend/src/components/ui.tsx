@@ -13,15 +13,13 @@ export const buttonStyles = {
   outline: `${buttonBase} border-navy bg-transparent text-navy hover:bg-navy hover:text-white`,
   outlineOnDark: `${buttonBase} border-white bg-transparent text-white hover:bg-white hover:text-navy`,
   small:
-    "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border-2 border-transparent bg-navy px-5 text-[1rem] font-semibold leading-[1.2] text-white transition-colors duration-200 hover:bg-navy-hover",
+    "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border-2 border-transparent bg-navy px-5 text-sm font-semibold leading-[1.2] text-white transition-colors duration-200 hover:bg-navy-hover",
 };
 
 export const textLink =
-  "font-semibold text-navy underline decoration-marigold decoration-2 underline-offset-4 hover:decoration-navy";
+  "font-semibold text-navy curved-underline hover:text-navy-hover";
 
-/* A quiet text action with the marigold underline, sized as a touch target. */
-export const quietAction =
-  "inline-flex min-h-11 items-center font-semibold text-navy underline decoration-marigold decoration-2 underline-offset-[6px] hover:decoration-navy";
+export const quietAction = `${textLink} inline-flex min-h-11 items-center`;
 
 export function Container({
   className = "",

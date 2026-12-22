@@ -45,6 +45,10 @@ phase=configuration
 import base64,json,sys
 config=json.load(sys.stdin)
 e=config["services"]["brandsite-backend"]["environment"]
+if e.get("INQUIRY_NOTIFICATION_TO"):
+    mail=config["services"]["brandsite-mail"]["environment"]
+    if not mail.get("MAIL_USERNAME") or not mail.get("MAIL_PASSWORD"):
+        sys.exit("Inquiry notifications require the Brevo SMTP login and key in .env.prod.")
 try:
     key=e.get("APP_KEY", "")
     valid=(key.startswith("base64:") and len(base64.b64decode(key[7:],validate=True))==32
@@ -71,7 +75,7 @@ phase=database-preflight
 "${compose[@]}" run --rm --no-deps -T --user www-data --entrypoint php brandsite-backend artisan production:verify-database --no-interaction < /dev/null
 phase=backup
 backup="backups/pre-$(date -u +%Y%m%dT%H%M%SZ)-$commit-$$.dump"
-"${compose[@]}" stop brandsite-nginx < /dev/null
+"${compose[@]}" stop brandsite-scheduler brandsite-mail brandsite-nginx < /dev/null
 ingress_stopped=true
 "${compose[@]}" run --rm --no-deps -T database-tools pg_dump --format=custom --schema=brandsite < /dev/null > "$backup"
 test -s "$backup"
@@ -81,7 +85,7 @@ tar -tzf "$backup.storage.tgz" > /dev/null
 phase=migration
 "${compose[@]}" run --rm --no-deps -T brandsite-backend php artisan migrate --force --no-interaction < /dev/null
 phase=startup
-"${compose[@]}" up -d --no-build --pull never --force-recreate brandsite-backend brandsite-frontend brandsite-nginx < /dev/null
+"${compose[@]}" up -d --no-build --pull never --force-recreate brandsite-backend brandsite-mail brandsite-scheduler brandsite-frontend brandsite-nginx < /dev/null
 phase=internal-health
 ready=false
 for attempt in {1..24}; do
@@ -92,6 +96,8 @@ for attempt in {1..24}; do
   sleep 5
 done
 test "$ready" = true
+"${compose[@]}" exec -T brandsite-mail php artisan --version < /dev/null
+"${compose[@]}" exec -T brandsite-scheduler php artisan schedule:list --no-interaction < /dev/null | grep -F 'model:prune'
 "${compose[@]}" exec -T --user www-data brandsite-backend php artisan production:verify-database --no-interaction < /dev/null
 "${compose[@]}" exec -T --user www-data brandsite-backend php artisan migrate:status --no-interaction < /dev/null
 for component in backend frontend; do

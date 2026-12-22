@@ -4,7 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Inquiry;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\TestCase;
 
 class InquiryTest extends TestCase
@@ -35,6 +39,75 @@ class InquiryTest extends TestCase
         $this->assertDatabaseHas('inquiries', ['name' => $payload['name'], 'email' => $payload['email'], 'service' => 'application', 'message' => $payload['message']]);
         $this->assertDatabaseCount('inquiries', 1);
         $this->assertNotNull(Inquiry::first()->consented_at);
+    }
+
+    public function test_only_the_owner_receives_the_saved_inquiry_with_the_visitor_as_reply_to(): void
+    {
+        config(['mail.inquiry_to' => 'inbox@example.com', 'mail.mailers.smtp.transport' => 'array']);
+        $payload = array_replace($this->validPayload(), [
+            'name' => "Jane\r\nBcc: other@example.com",
+            'business_name' => '<b>Store</b>',
+            'phone' => '<i>123</i>',
+            'budget' => '25000-50000',
+            'timeline' => '1-3-months',
+            'message' => '<script>alert(1)</script> I need inventory reports.',
+            'to' => 'other@example.com',
+        ]);
+
+        $this->postJson('/api/v1/inquiries', $payload)->assertCreated();
+
+        $this->assertDatabaseCount('inquiries', 1);
+        $this->assertDatabaseHas('jobs', ['queue' => 'inquiries']);
+        $transport = Mail::mailer('smtp')->getSymfonyTransport();
+        $this->assertCount(0, $transport->messages());
+        $this->artisan('queue:work database --queue=inquiries --once --no-interaction')->assertSuccessful();
+        $this->assertDatabaseCount('jobs', 0);
+        $message = $transport->messages()->sole()->getOriginalMessage();
+        $this->assertCount(1, $message->getTo());
+        $this->assertSame('inbox@example.com', $message->getTo()[0]->getAddress());
+        $this->assertSame([], $message->getBcc());
+        $this->assertSame('notifications@cyrusmanatad.com', $message->getFrom()[0]->getAddress());
+        $this->assertSame('owner@example.com', $message->getReplyTo()[0]->getAddress());
+        $this->assertSame('New Project Inquiry — Jane Bcc: other@example.com', $message->getSubject());
+        $html = $message->getHtmlBody();
+        foreach (['Custom business application', '₱25,000–₱50,000', 'Within 1–3 months', '&lt;b&gt;Store', '&lt;i&gt;123', '&lt;script&gt;'] as $text) {
+            $this->assertStringContainsString($text, $html);
+        }
+        $this->assertStringNotContainsString('<script>', $html);
+    }
+
+    public function test_delivery_failure_keeps_the_inquiry_and_schedules_a_retry(): void
+    {
+        config(['mail.inquiry_to' => 'inbox@example.com', 'mail.mailers.smtp.transport' => 'array']);
+        $this->freezeTime();
+        Event::listen(MessageSending::class, function (): void {
+            throw new RuntimeException('Simulated mail outage');
+        });
+
+        $this->postJson('/api/v1/inquiries', $this->validPayload())->assertCreated();
+        $this->artisan('queue:work database --queue=inquiries --once --no-interaction');
+
+        $this->assertDatabaseCount('inquiries', 1);
+        $this->assertDatabaseHas('jobs', ['queue' => 'inquiries', 'attempts' => 1, 'available_at' => now()->addMinute()->timestamp]);
+    }
+
+    public function test_inquiry_is_saved_if_the_queue_is_unavailable(): void
+    {
+        config(['mail.inquiry_to' => 'inbox@example.com', 'queue.connections.database.driver' => 'unavailable']);
+
+        $this->postJson('/api/v1/inquiries', $this->validPayload())->assertCreated();
+
+        $this->assertDatabaseCount('inquiries', 1);
+        $this->assertDatabaseCount('jobs', 0);
+    }
+
+    public function test_disabled_notifications_queue_nothing(): void
+    {
+        config(['mail.inquiry_to' => null]);
+
+        $this->postJson('/api/v1/inquiries', $this->validPayload())->assertCreated();
+
+        $this->assertDatabaseCount('jobs', 0);
     }
 
     public function test_missing_required_fields_return_422_without_saving_an_inquiry(): void

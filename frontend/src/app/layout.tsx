@@ -1,38 +1,26 @@
 import type { Metadata } from "next";
-import { Figtree, Young_Serif } from "next/font/google";
+import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/site";
 import "./globals.css";
 
-const figtree = Figtree({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-figtree",
+  variable: "--font-plus-jakarta-sans",
 });
-const youngSerif = Young_Serif({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-young-serif",
+  variable: "--font-fraunces",
 });
 
 const origin = process.env.SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
-  title: {
-    default: "Cyrus Manatad — Websites & Business Applications",
-    template: "%s | Cyrus Manatad",
-  },
-  description:
-    "Business websites and custom applications for local businesses. Work directly with Cyrus Manatad on websites, inventory, sales, and operational tools.",
+  title: "Cyrus Manatad — Business-Focused Software Developer",
   icons: { icon: "/icon.svg" },
-  openGraph: {
-    title: "Cyrus Manatad — Websites & Business Applications",
-    description:
-      "Practical websites and business tools, built around how you work.",
-    type: "website",
-    locale: "en_PH",
-  },
 };
 
 export default function RootLayout({
@@ -41,7 +29,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${figtree.variable} ${youngSerif.variable}`}
+      className={`${plusJakartaSans.variable} ${fraunces.variable}`}
     >
       <body>
         <a

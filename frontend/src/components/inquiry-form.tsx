@@ -3,30 +3,17 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useInquiryPrefill } from "@/components/inquiry-prefill";
-import { buttonStyles } from "@/components/ui";
 
-const label = "mb-[22px] block text-[1rem] font-semibold";
+const label = "block min-w-0 text-xs font-semibold text-[#162642]";
 const control =
-  "mt-2 block min-h-[52px] w-full rounded-control border-[1.5px] border-field bg-white px-3.5 py-3 text-[1.0625rem] leading-[1.4] font-normal text-ink placeholder:text-[#857b70] hover:border-navy aria-[invalid=true]:border-error";
-const note = "font-normal text-bark";
+  "mt-1.5 block w-full rounded-xl border border-ink/50 bg-white px-4 py-3 text-base sm:text-sm font-normal text-[#262523] placeholder:text-bark focus:border-navy focus:outline-none forced-colors:focus:outline-solid forced-colors:focus:outline-2 focus:shadow-none focus:ring-1 focus:ring-navy aria-[invalid=true]:border-error";
+const row = "mb-5 grid gap-4 sm:grid-cols-2";
 
 /* Visual marker only: the inputs carry `required` for assistive technology. */
 function Required() {
   return (
     <span aria-hidden="true" className="ml-0.5 text-error">
       *
-    </span>
-  );
-}
-
-function Select(props: React.ComponentProps<"select">) {
-  return (
-    <span className="relative mt-2 block">
-      <select {...props} className={`${control} mt-0 appearance-none pr-11`} />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-[18px] size-2 -translate-y-3/4 rotate-45 border-r-2 border-b-2 border-navy"
-      />
     </span>
   );
 }
@@ -85,9 +72,10 @@ export function InquiryForm({
       }
       setState("success");
       setMessage(
-        "Thanks for getting in touch. Your message has been received, and I’ll reply by email.",
+        "Thank you for reaching out. Your inquiry has been received successfully.",
       );
       form.reset();
+      window.dispatchEvent(new Event("inquiry:accepted"));
     } catch (error) {
       setState("error");
       setMessage(
@@ -116,19 +104,17 @@ export function InquiryForm({
   return (
     <form
       ref={formRef}
-      className="rounded-panel bg-paper p-[clamp(20px,4vw,48px)]"
+      className="min-w-0 rounded-3xl bg-[#F6F2EA] p-5 text-sm text-ink shadow-2xl sm:p-9"
       onSubmit={submit}
     >
-      <p className="mb-5 text-[0.9375rem] text-bark">
-        Fields marked <span className="text-error">*</span> are required.
-      </p>
-      <div className="grid grid-cols-2 gap-x-5 phone:grid-cols-1">
+      <div className={row}>
         <label className={label}>
           Your name
           <Required />
           <input
             className={control}
             name="name"
+            placeholder="Juan Dela Cruz"
             autoComplete="name"
             required
             maxLength={120}
@@ -142,6 +128,7 @@ export function InquiryForm({
           <input
             className={control}
             name="email"
+            placeholder="juan@business.com"
             type="email"
             autoComplete="email"
             required
@@ -151,12 +138,13 @@ export function InquiryForm({
           {fieldError("email")}
         </label>
       </div>
-      <div className="grid grid-cols-2 gap-x-5 phone:grid-cols-1">
+      <div className={row}>
         <label className={label}>
-          Business name
+          Business name (optional)
           <input
             className={control}
             name="business_name"
+            placeholder="e.g. Dela Cruz Catering"
             autoComplete="organization"
             maxLength={160}
             {...errorProps("business_name")}
@@ -164,10 +152,11 @@ export function InquiryForm({
           {fieldError("business_name")}
         </label>
         <label className={label}>
-          Phone number
+          Phone number (optional)
           <input
             className={control}
             name="phone"
+            placeholder="+63 9XX XXX XXXX"
             type="tel"
             autoComplete="tel"
             maxLength={40}
@@ -176,59 +165,70 @@ export function InquiryForm({
           {fieldError("phone")}
         </label>
       </div>
-      <label className={label}>
-        What can I help with?
-        <Required />
-        <Select
-          name="service"
-          defaultValue={initialService}
-          required
-          {...errorProps("service")}
-        >
-          <option value="" disabled>
-            Choose one
-          </option>
-          <option value="website">Business website</option>
-          <option value="application">Custom business application</option>
-          <option value="maintenance">Maintenance or improvements</option>
-          <option value="unsure">I’d like your advice</option>
-        </Select>
-        {fieldError("service")}
-      </label>
-      <div className="grid grid-cols-2 gap-x-5 phone:grid-cols-1">
+      <div className={row}>
         <label className={label}>
-          Budget range <span className={note}>(PHP)</span>
-          <Select name="budget" defaultValue="" {...errorProps("budget")}>
+          What can I help with?
+          <Required />
+          <select
+            className={control}
+            name="service"
+            defaultValue={initialService}
+            required
+            {...errorProps("service")}
+          >
+            <option value="" disabled>
+              Select a service
+            </option>
+            <option value="website">Business website</option>
+            <option value="application">Custom business application</option>
+            <option value="maintenance">Maintenance or improvements</option>
+            <option value="unsure">I’d like your advice</option>
+          </select>
+          {fieldError("service")}
+        </label>
+        <label className={label}>
+          Budget range (PHP, optional)
+          <select
+            className={control}
+            name="budget"
+            defaultValue=""
+            {...errorProps("budget")}
+          >
             <option value="">Let’s discuss</option>
             <option value="under-25000">Under ₱25,000</option>
             <option value="25000-50000">₱25,000–₱50,000</option>
             <option value="50000-100000">₱50,000–₱100,000</option>
             <option value="over-100000">Over ₱100,000</option>
-          </Select>
+          </select>
           {fieldError("budget")}
         </label>
-        <label className={label}>
-          When would you like to start?
-          <Select name="timeline" defaultValue="" {...errorProps("timeline")}>
-            <option value="">Let’s discuss</option>
-            <option value="soon">As soon as practical</option>
-            <option value="1-3-months">Within 1–3 months</option>
-            <option value="exploring">I’m exploring options</option>
-          </Select>
-          {fieldError("timeline")}
-        </label>
       </div>
+      <label className={`${label} mb-5`}>
+        When would you like to start? (optional)
+        <select
+          className={control}
+          name="timeline"
+          defaultValue=""
+          {...errorProps("timeline")}
+        >
+          <option value="">Let’s discuss</option>
+          <option value="soon">As soon as practical</option>
+          <option value="1-3-months">Within 1–3 months</option>
+          <option value="exploring">I’m exploring options</option>
+        </select>
+        {fieldError("timeline")}
+      </label>
       <label className={label}>
-        What would you like to improve?
+        Tell me about your project
         <Required />
         <textarea
-          className={`${control} min-h-[140px] resize-y`}
+          className={`${control} resize-y`}
           name="message"
-          rows={5}
+          rows={4}
           required
           minLength={20}
           maxLength={5000}
-          placeholder="For example: we take catering orders through chat and sometimes lose track of them."
+          placeholder="What would you like to build or improve? Tell me about your goals, current challenges, or any features you have in mind."
           {...errorProps("message")}
         />
         {fieldError("message")}
@@ -242,40 +242,42 @@ export function InquiryForm({
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <label className="mb-2 grid grid-cols-[28px_1fr] items-start gap-x-3 text-[1rem] leading-[1.6]">
-        <input
-          className="mt-[3px] size-[22px] accent-navy"
-          name="consent"
-          type="checkbox"
-          value="yes"
-          required
-          {...errorProps("consent")}
-        />
-        <span>
-          I agree to the{" "}
-          <Link
-            className="font-semibold text-navy underline decoration-marigold decoration-2 underline-offset-4"
-            href="/privacy"
-          >
-            privacy notice
-          </Link>{" "}
-          and to being contacted about this inquiry.
-          <Required />
-        </span>
-      </label>
-      {fieldError("consent")}
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <p className="my-4 text-xs leading-relaxed text-bark">
+        Your budget helps me suggest a practical approach. The final cost
+        depends on the agreed scope.
+      </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <label className="flex cursor-pointer items-center gap-2 min-h-11 text-xs leading-normal text-bark">
+            <input
+              className="size-4 shrink-0 accent-navy focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2"
+              name="consent"
+              type="checkbox"
+              value="yes"
+              required
+              {...errorProps("consent")}
+            />
+            <span>
+              I agree to the{" "}
+              <Link
+                className="font-semibold text-navy curved-underline"
+                href="/privacy"
+              >
+                privacy notice
+              </Link>{" "}
+              and to being contacted about this inquiry.
+              <Required />
+            </span>
+          </label>
+          {fieldError("consent")}
+        </div>
         <button
-          className={buttonStyles.primary}
+          className="shrink-0 cursor-pointer rounded-xl bg-[#162642] px-7 py-3.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#1F3459] disabled:cursor-progress disabled:opacity-70"
           type="submit"
           disabled={state === "sending"}
         >
-          {state === "sending" ? "Sending your message…" : "Send my message"}
+          {state === "sending" ? "Sending…" : "Send project inquiry →"}
         </button>
-        <p className="text-[0.9375rem] text-bark">
-          Budget ranges only start the conversation. Your quote depends on the
-          agreed scope.
-        </p>
       </div>
       {message && (
         <div

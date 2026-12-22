@@ -61,7 +61,9 @@ SQL
 "${compose[@]}" run --rm --no-deps -T --user www-data --entrypoint php brandsite-backend artisan --version
 "${compose[@]}" run --rm --no-deps -T brandsite-backend php artisan production:verify-database --no-interaction
 "${compose[@]}" run --rm --no-deps -T brandsite-backend php artisan migrate --force --no-interaction
-"${compose[@]}" up -d --no-build --pull never brandsite-backend brandsite-frontend brandsite-nginx
+"${compose[@]}" up -d --no-build --pull never brandsite-backend brandsite-mail brandsite-scheduler brandsite-frontend brandsite-nginx
+"${compose[@]}" exec -T brandsite-mail php artisan --version
+"${compose[@]}" exec -T brandsite-scheduler php artisan schedule:list --no-interaction < /dev/null | grep -F 'model:prune'
 port=$("${compose[@]}" port brandsite-nginx 80)
 origin="http://$port"
 for attempt in {1..40}; do
@@ -94,7 +96,7 @@ test "$(docker exec "$postgres" psql -U postgres -d brandsite_smoke -Atc 'SELECT
 # Exercise schema-only recovery, retaining the unrelated public fixture.
 "${compose[@]}" run --rm --no-deps -T database-tools pg_dump --format=custom --schema=brandsite > "$workspace/schema.dump"
 "${compose[@]}" run --rm --no-deps -T database-tools pg_restore --list < "$workspace/schema.dump" >/dev/null
-"${compose[@]}" stop brandsite-nginx
+"${compose[@]}" stop brandsite-scheduler brandsite-mail brandsite-nginx
 "${compose[@]}" run --rm --no-deps -T --entrypoint tar brandsite-backend -C /var/www/html/storage -czf - . > "$workspace/storage.tgz"
 tar -tzf "$workspace/storage.tgz" >/dev/null
 docker exec "$postgres" psql -U postgres -d brandsite_smoke -v ON_ERROR_STOP=1 -c 'GRANT CREATE ON DATABASE brandsite_smoke TO brandsite_app'
@@ -104,7 +106,7 @@ docker exec "$postgres" psql -U postgres -d brandsite_smoke -v ON_ERROR_STOP=1 -
 "${compose[@]}" run --rm --no-deps -T brandsite-backend php artisan production:verify-database --no-interaction
 test "$(docker exec "$postgres" psql -U postgres -d brandsite_smoke -Atc 'SELECT count(*) FROM brandsite.inquiries')" = 1
 test "$(docker exec "$postgres" psql -U postgres -d brandsite_smoke -Atc 'SELECT marker FROM public.inquiries')" = existing-bentadoor-data
-"${compose[@]}" up -d --no-build --pull never brandsite-backend brandsite-frontend brandsite-nginx
+"${compose[@]}" up -d --no-build --pull never brandsite-backend brandsite-mail brandsite-scheduler brandsite-frontend brandsite-nginx
 "${compose[@]}" run --rm --no-deps -T brandsite-backend php artisan migrate --force --no-interaction
 # Optional local failure/release rehearsal with another retained image pair.
 if [ -n "${PREVIOUS_BACKEND_IMAGE:-}" ] && [ -n "${PREVIOUS_FRONTEND_IMAGE:-}" ]; then
@@ -116,7 +118,7 @@ if [ -n "${PREVIOUS_BACKEND_IMAGE:-}" ] && [ -n "${PREVIOUS_FRONTEND_IMAGE:-}" ]
     else
       export BACKEND_IMAGE=$selected_backend FRONTEND_IMAGE=$selected_frontend
     fi
-    "${compose[@]}" up -d --no-build --pull never --force-recreate brandsite-backend brandsite-frontend brandsite-nginx
+    "${compose[@]}" up -d --no-build --pull never --force-recreate brandsite-backend brandsite-mail brandsite-scheduler brandsite-frontend brandsite-nginx
     port=$("${compose[@]}" port brandsite-nginx 80)
     for attempt in {1..40}; do
       if curl --fail --silent --output /dev/null "http://$port/"; then break; fi

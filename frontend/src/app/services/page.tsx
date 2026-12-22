@@ -1,37 +1,38 @@
-import type { Metadata } from "next";
-import { ContactBanner, PageIntro, Process, ServiceCards } from "@/components/site";
+import { pageMetadata } from "@/lib/metadata";
+import {
+  ContactBanner,
+  PageIntro,
+  Process,
+  ServiceCards,
+} from "@/components/site";
 import { Container, SectionHead, textLink } from "@/components/ui";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Business websites, inventory and sales applications, integrations, and maintenance for local businesses.",
-};
+export const metadata = pageMetadata("/services");
 
 const examples = [
   {
     title: "Stores and rice retailers",
-    text: "Track stock received and sold, handle different units, and review daily sales. Customer balances or additional locations can be included when needed.",
+    text: "Record stock received and sold, manage different units, review daily sales, and track customer balances.",
   },
   {
     title: "Catering businesses",
-    text: "Present menus and event packages online. A custom application can help manage quotations, bookings, deposits, and remaining balances.",
+    text: "Present menus and event packages online, prepare quotations, and manage bookings and deposits.",
   },
   {
     title: "Vendors and growing teams",
-    text: "Bring product records, orders, and reporting together, or connect existing tools to reduce repetitive data entry.",
+    text: "Organise product records, process orders, review reports, and connect existing tools where possible.",
   },
 ];
 
 export default function Services() {
   return (
     <>
-      <PageIntro title="Two ways I can help">
+      <PageIntro title="Web development services">
         <p>
-          Some businesses need to be easier to find. Others need a better way
-          to manage the work behind the scenes. We’ll start with what you need
-          and agree on a practical scope.
+          I build websites, custom applications, and integrations for businesses
+          across the Philippines. I can also help improve an existing website or
+          system, depending on your requirements and current setup.
         </p>
       </PageIntro>
       <Container className="pb-[var(--section)]">
@@ -43,10 +44,10 @@ export default function Services() {
         className="bg-sage py-[var(--section)]"
       >
         <Container>
-          <SectionHead id="examples-title" title="Where it can help">
+          <SectionHead id="examples-title" title="Possible starting points">
             <p className="text-sage-ink">
-              These are possible starting points. Your project will be shaped
-              by your workflow and the tools you already use.
+              Here are some examples of what we could build. The features would
+              depend on how your business operates.
             </p>
           </SectionHead>
           <div className="grid grid-cols-3 gap-8 tablet:grid-cols-1">
@@ -65,17 +66,14 @@ export default function Services() {
 
       <section aria-labelledby="existing-title" className="py-[var(--section)]">
         <Container className="grid grid-cols-2 gap-x-20 gap-y-6 tablet:grid-cols-1">
-          <h2 id="existing-title">Already have a website or system?</h2>
+          <h2 id="existing-title">Already have a website or application?</h2>
           <div className="max-w-[36em] space-y-4">
             <p>
-              I also work on existing websites and applications: bug fixes,
-              performance improvements, new features, API integrations, and
-              deployment support.
+              I can review your current setup and discuss improvements, bug
+              fixes, new features, integrations, or deployment support.
             </p>
             <p>
-              We’ll review your current setup before deciding what needs to
-              change. Maintenance and support are scoped separately so
-              expectations stay clear.
+              The work and any ongoing maintenance would be agreed separately.
             </p>
             <Link className={textLink} href="/contact?service=maintenance">
               Talk about an existing project
@@ -84,18 +82,7 @@ export default function Services() {
         </Container>
       </section>
 
-      <section aria-labelledby="process-title" className="pb-[var(--section)]">
-        <Container className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-[clamp(36px,6vw,96px)] tablet:grid-cols-1">
-          <div>
-            <h2 id="process-title">How we’d work together</h2>
-            <p className="mt-[18px] max-w-[26em] text-bark">
-              You’ll know what’s included and what it costs before any work
-              starts.
-            </p>
-          </div>
-          <Process />
-        </Container>
-      </section>
+      <Process />
       <ContactBanner />
     </>
   );

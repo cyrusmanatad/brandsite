@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
-/* Concept C design tokens (approved 2026-12-13). */
+/* Shared editorial palette. */
 @theme {
-  --color-oat: #f1ebe2;
-  --color-oat-deep: #e8e0d4;
-  --color-paper: #fbf8f3;
-  --color-sage: #dce3d6;
-  --color-sage-line: #b9c4b1;
-  --color-sage-ink: #4c5548;
-  --color-ink: #23262b;
-  --color-navy: #1f3157;
-  --color-navy-hover: #172645;
-  --color-marigold: #e8b04b;
-  --color-bark: #6b6258;
+  --color-oat: #f6f2ea;
+  --color-oat-deep: #eae2d3;
+  --color-paper: #ffffff;
+  --color-sage: #eae2d3;
+  --color-sage-line: #d6cdbf;
+  --color-sage-ink: #5c5852;
+  --color-ink: #262523;
+  --color-navy: #162642;
+  --color-navy-hover: #1f3459;
+  --color-marigold: #d99b26;
+  --color-bark: #5c5852;
   --color-line: #d6cdbf;
   --color-field: #bdb2a3;
   --color-error: #a3352b;
@@ -31,8 +31,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-figtree), "Segoe UI", Arial, sans-serif;
-  --font-display: var(--font-young-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
 }
 
 /* Responsive boundaries kept from the original design. */
@@ -40,6 +40,17 @@
 @custom-variant tablet (@media (width <= 800px));
 @custom-variant phone (@media (width <= 450px));
 @custom-variant wide (@media (width >= 1500px));
+
+/* Clone the hero stroke on each line of a wrapped link. */
+@utility curved-underline {
+  padding-block: 0.3em;
+  box-decoration-break: clone;
+  background: url("/images/underline.svg") no-repeat center calc(50% + 0.72em) /
+    100% 7px;
+  @media (forced-colors: active) {
+    text-decoration: underline;
+  }
+}
 
 @layer base {
   :root {
@@ -50,7 +61,7 @@
     }
   }
   html {
-    @apply scroll-smooth;
+    @apply scroll-smooth scroll-pt-24;
   }
   body {
     @apply bg-oat font-sans text-[1.125rem] leading-[1.65] text-ink antialiased phone:text-[1.0625rem];
@@ -58,15 +69,13 @@
   ::selection {
     @apply bg-marigold/50 text-ink;
   }
-  /* Young Serif has a single weight; never let the browser synthesise bold. */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    @apply font-display font-normal leading-[1.12] tracking-[-0.01em] text-balance;
-    font-synthesis: none;
+    @apply font-display font-semibold leading-[1.12] tracking-[-0.01em] text-balance;
   }
   h1 {
     @apply text-[clamp(2.3rem,5vw,4rem)];
@@ -93,10 +102,11 @@
   }
   /* Navy ring with a marigold halo, visible on light surfaces. */
   :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-    @apply rounded-[6px] outline-3 outline-offset-3 outline-navy shadow-[0_0_0_6px_rgb(232_176_75/0.55)];
+    @apply rounded-[6px] outline-3 outline-offset-3 outline-navy shadow-[0_0_0_6px_rgb(217_155_38/0.55)];
   }
   /* Dark surfaces opt in to a marigold ring. */
-  .on-dark :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  .on-dark
+    :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
     @apply outline-marigold shadow-none;
   }
   @media (prefers-reduced-motion: reduce) {

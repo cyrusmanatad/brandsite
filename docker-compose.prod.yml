@@ -3,7 +3,7 @@ services:
   brandsite-backend:
     image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE to a tested image digest}
     restart: unless-stopped
-    environment:
+    environment: &backend-environment
       APP_NAME: Cyrus Brandsite API
       APP_ENV: production
       APP_DEBUG: "false"
@@ -22,8 +22,32 @@ services:
       CACHE_STORE: file
       SESSION_DRIVER: file
       QUEUE_CONNECTION: sync
+      INQUIRY_NOTIFICATION_TO: ${INQUIRY_NOTIFICATION_TO:-}
     volumes:
       - backend_storage:/var/www/html/storage
+    networks: [app, bentadoor]
+  brandsite-mail:
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE to a tested image digest}
+    restart: unless-stopped
+    user: www-data
+    entrypoint: ["php", "artisan"]
+    command: ["queue:work", "database", "--queue=inquiries", "--sleep=5", "--timeout=45", "--no-interaction"]
+    stop_grace_period: 60s
+    environment:
+      <<: *backend-environment
+      MAIL_HOST: smtp-relay.brevo.com
+      MAIL_PORT: 587
+      MAIL_SCHEME: smtp
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    networks: [app, bentadoor]
+  brandsite-scheduler:
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE to a tested image digest}
+    restart: unless-stopped
+    user: www-data
+    entrypoint: ["php", "artisan"]
+    command: ["schedule:work", "--whisper", "--no-interaction"]
+    environment: *backend-environment
     networks: [app, bentadoor]
   brandsite-frontend:
     image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE to a tested image digest}

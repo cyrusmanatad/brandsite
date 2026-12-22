@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactBanner, DevicePair } from "@/components/site";
-import { Container, buttonStyles, textLink } from "@/components/ui";
+import { Container, buttonStyles, quietAction } from "@/components/ui";
 import { projects } from "@/lib/content";
 import { projectStories } from "@/lib/project-stories";
+import { ProjectIntro } from "./project-intro";
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
@@ -17,11 +19,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = projects.find((item) => item.slug === slug);
-  return {
-    title: project?.name ?? "Project",
-    description: projectStories[slug]?.summary ?? project?.description,
-  };
+  return pageMetadata(`/work/${slug}`);
 }
 
 export default async function Project({
@@ -34,17 +32,10 @@ export default async function Project({
   if (!project) notFound();
   const story = projectStories[slug];
 
-  const label =
-    {
-      "Professional project":
-        "Corporate website, built frontend and backend, delivered through an employer",
-      "Personal project": "Personal project",
-      "Co-built product": "Co-built product, in development",
-    }[project.type] ?? project.type;
   const service =
     project.type === "Professional project" ? "website" : "application";
   const caption =
-    project.slug === "weavdash"
+    slug === "weavdash"
       ? "The leads pipeline, shown with demo data."
       : project.mobileImage
         ? `The live ${project.name} website on a computer and a phone.`
@@ -52,46 +43,12 @@ export default async function Project({
 
   return (
     <>
-      <Container className="pt-[clamp(32px,6vw,72px)] pb-[clamp(32px,5vw,56px)]">
-        <Link href="/work" className={`${textLink} mb-8 inline-flex min-h-11 items-center`}>
-          All work
-        </Link>
-        <p className="mb-3 text-[0.9375rem] font-semibold text-navy">{label}</p>
-        <h1 className="mb-5">{project.name}</h1>
-        {story && (
-          <p className="mb-4 max-w-[28ch] font-display text-[clamp(1.4rem,2.4vw,1.9rem)] leading-[1.25] text-navy">
-            {story.headline}
-          </p>
-        )}
-        <p className="max-w-[40em] text-[1.1875rem] phone:text-[1.0625rem]">
-          {story?.summary ?? project.description}
-        </p>
-        {story && (
-          <dl className="mt-9 grid grid-cols-3 gap-7 border-t border-line pt-6 tablet:grid-cols-1 tablet:gap-4">
-            <div>
-              <dt className="mb-1 text-[0.9375rem] text-bark">Type of work</dt>
-              <dd className="font-medium">{story.category}</dd>
-            </div>
-            <div>
-              <dt className="mb-1 text-[0.9375rem] text-bark">My contribution</dt>
-              <dd className="font-medium">{story.role}</dd>
-            </div>
-            <div>
-              <dt className="mb-1 text-[0.9375rem] text-bark">How it was delivered</dt>
-              <dd className="font-medium">{story.delivery}</dd>
-            </div>
-          </dl>
-        )}
-      </Container>
+      <ProjectIntro project={project} story={story} />
 
       <Container className="pb-[var(--section)]">
         <figure>
           {project.mobileImage ? (
-            <DevicePair
-              project={project}
-              sizes="(max-width: 1200px) 90vw, 1050px"
-              priority
-            />
+            <DevicePair project={project} priority />
           ) : (
             <div className="overflow-hidden rounded-panel border border-line bg-oat-deep">
               <Image
@@ -99,7 +56,7 @@ export default async function Project({
                 alt={`${project.name} screenshot`}
                 width={1600}
                 height={1000}
-                sizes="(max-width: 1200px) 100vw, 1200px"
+                unoptimized
                 priority
                 className="h-auto w-full"
               />
@@ -129,12 +86,23 @@ export default async function Project({
                     What this could mean for your business
                   </h2>
                   <p className="max-w-[38em]">{story.relevance}</p>
-                  <Link
-                    href={`/contact?service=${service}`}
-                    className={`${buttonStyles.primary} mt-6`}
-                  >
-                    Talk about a similar project
-                  </Link>
+                  <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <Link
+                      href={`/contact?service=${service}`}
+                      className={buttonStyles.primary}
+                    >
+                      Talk about a similar project
+                    </Link>
+                    <Link href={`/services#${service}`} className={quietAction}>
+                      {service === "website"
+                        ? "Explore business website development"
+                        : slug === "vendor-platform"
+                          ? "Explore inventory and business applications"
+                          : slug === "trading-app"
+                            ? "Explore dashboards and business applications"
+                            : "Explore custom business applications"}
+                    </Link>
+                  </div>
                 </section>
               </>
             ) : (
