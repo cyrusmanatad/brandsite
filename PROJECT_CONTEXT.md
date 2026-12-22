@@ -19,7 +19,7 @@ This repository implements the marketing website and its inquiry backend. It doe
 - Backend: Laravel 13 with PHP 8.3, PostgreSQL 16 via root `compose.yaml`.
 - Existing portfolio: https://portfolio.cyrusmanatad.com/. Its source is a separate Vite/React repository at `/home/cyrusadmin/cyrusmanatad.github.io`; do not confuse that repository with this application.
 - Pages: `/`, `/services`, `/work`, `/work/[slug]`, `/about`, `/contact`, `/privacy`, plus sitemap, robots, and the inquiry proxy.
-- This is a Next.js server application, not a static export. Production configuration targets https://cyrusmanatad.com; see the production section below. Live deployment has been attempted but success is not confirmed.
+- This is a Next.js server application, not a static export. Production configuration targets https://cyrusmanatad.com; see the production section below. The live release is recorded below.
 
 ## Confirmed project attribution
 
@@ -62,7 +62,9 @@ The 2026-12-21 editorial redesign follows `redesign/index.html` for layout and p
 
 **WeavDash attribution (confirmed):** a SaaS product Cyrus is co-building with a partner, currently in development. Cyrus leads the full-stack build (Laravel, Vue, TypeScript, Inertia, PostgreSQL with row-level security). Keep the partner unnamed and don't link to it (staging only). Screenshots show demo-account data and are captioned as demo data. The source is the local `~/weavdash` repository; limit claims to its README.
 
-**Live site:** v1.1.0 deployed 2026-12-14 at 14:17 UTC. All public routes returned 200, the inquiry endpoint rejected an empty request with field errors, and browser checks at 1440 and 390px found no problems. This supersedes the 502 status recorded under the production sections below.
+**Live site:** [v1.2.0](https://github.com/cyrusmanatad/brandsite/actions/runs/50960956826) deployed 2026-12-22 at 03:20 UTC from `220666d`. All 13 pages returned 200. HTTPS redirect, sitemap, robots, canonical URLs, Cyrus’s revised privacy notice and consent-gated analytics requests passed live checks. The deployment verified the mail container, scheduled pruning command and HTTP 422 for an empty inquiry. Analytics dashboard ingestion was not tested. This supersedes earlier deployment notes below.
+
+**Live email (2026-12-22):** the first production inquiry after v1.2.0 queued no notification because the running backend and `brandsite-mail` containers had not loaded the mail settings already present in `.env.prod`. Recreating only those two services fixed it (`up -d --no-build --pull never --no-deps --force-recreate brandsite-backend brandsite-mail`). The missed notification was then delivered, and Cyrus confirmed receipt in Gmail. A manual re-send produced a duplicate: before re-sending, check the worker log for an earlier `InquiryReceived ... DONE` line.
 
 ## Where to make changes
 
@@ -88,7 +90,7 @@ The 2026-12-21 editorial redesign follows `redesign/index.html` for layout and p
 
 The browser posts to Next.js `/api/inquiries`, which forwards to Laravel `/api/v1/inquiries` using the server-side `LARAVEL_API_URL`. Laravel validates input and saves an inquiry with a consent timestamp to PostgreSQL. The form includes a hidden spam trap. The proxy validates origin, payload size and shape, applies a timeout, and provides a friendly unavailable message. Laravel rate limiting is 10 requests per minute by the backend-visible IP.
 
-Cyrus confirmed owner-only inquiry review and deletion requests via the published email. Cyrus confirmed Brevo domain authentication, sender `notifications@cyrusmanatad.com` and recipient `cyrusmanatad227@gmail.com`. Cyrus confirmed receipt of the local end-to-end notification test. Production forwarding still requires configuration and deployment. The `brandsite-mail` worker processes the database queue with three attempts. See README.md for activation. Laravel prunes inquiry rows three calendar months after creation. Production Compose runs the scheduler daily at 00:00 UTC once deployed. The updated privacy notice distinguishes database cleanup from backups and Brevo delivery records. Cyrus approved keeping inquiry emails in Gmail during active discussions or projects and manually deleting them when no longer needed. Update the notice when practices change.
+Cyrus confirmed owner-only inquiry review and deletion requests via the published email. Cyrus confirmed Brevo domain authentication, sender `notifications@cyrusmanatad.com` and recipient `cyrusmanatad227@gmail.com`. Cyrus confirmed receipt of the local end-to-end notification test. Cyrus confirmed the VPS mail settings. The `brandsite-mail` worker processes the database queue with three attempts. See README.md for activation. Laravel prunes inquiry rows three calendar months after creation. Production Compose runs the scheduler daily at 00:00 UTC. The updated privacy notice distinguishes database cleanup from backups and Brevo delivery records. Cyrus approved keeping inquiry emails in Gmail during active discussions or projects and manually deleting them when no longer needed. Update the notice when practices change.
 
 Service options are website, application, maintenance, and unsure. Budget ranges in Philippine pesos are inquiry preferences, not fixed service prices. No public inquiry read/list API or authenticated management dashboard has been implemented. See README.md for deployment considerations and local inquiry inspection; do not expose inquiry data in documentation or the public UI.
 
@@ -108,7 +110,7 @@ At the 2026-10-04 handoff, frontend build and lint passed. Browser checks verifi
 
 On 2026-12-14, for the Concept C redesign: lint, `tsc --noEmit`, `npm run build` and the `frontend/Dockerfile.prod` image build passed. All 11 routes passed at 1440, 1280, 768, 390 and 320px, with no overflow, one h1 per page, no missing alt text and no console errors. 28 interaction checks passed, covering the menu and Escape, header hide and show, picker keys, prefill, FAQ, tools disclosure, focus, skip link and reduced motion. Synthetic inquiries from the homepage and `/contact` were saved by local Laravel (201) and then deleted. `php artisan test --compact` passed (20 passed, 1 skipped). Screenshots are in `design-review/implementation-shots/`.
 
-The deployment build migration below is implemented locally with live cutover pending. The Concept C redesign is live as v1.1.0 (2026-12-14). The VPS pulls images from GHCR with a classic personal access token for `cyrusmanatad` scoped to `read:packages` only; when it expires, deploys fail at the pull step with `denied`, and the fix is a new token plus `docker login ghcr.io --password-stdin` on the server. An admin interface remains possible future work.
+The production deployment uses the pull-only workflow described below. The VPS pulls images from GHCR with a classic personal access token for `cyrusmanatad` scoped to `read:packages` only; when it expires, deploys fail at the pull step with `denied`, and the fix is a new token plus `docker login ghcr.io --password-stdin` on the server. An admin interface remains possible future work.
 
 ## Production setup (2026-10-04)
 
