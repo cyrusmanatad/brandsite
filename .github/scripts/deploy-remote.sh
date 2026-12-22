@@ -109,9 +109,14 @@ phase=public-health
 for path in / /contact /sitemap.xml /robots.txt; do
   curl --fail --silent --show-error --retry 3 --retry-delay 5 --max-time 20 --output /dev/null "https://cyrusmanatad.com$path" < /dev/null
 done
-# Empty payload exercises proxy + Laravel validation without recording an inquiry.
+# An empty payload records no inquiry. With Turnstile on, the proxy must reject
+# it (400) before Laravel; otherwise Laravel validation answers 422.
+expected=$("${compose[@]}" config --format json < /dev/null | python3 -c '
+import json,sys
+e=json.load(sys.stdin)["services"].get("brandsite-frontend",{}).get("environment") or {}
+print(400 if e.get("TURNSTILE_SECRET_KEY") else 422)')
 status=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' -H 'Content-Type: application/json' -H 'Origin: https://cyrusmanatad.com' --data '{}' https://cyrusmanatad.com/api/inquiries < /dev/null)
-test "$status" = 422
+test "$status" = "$expected"
 phase=record-success
 manifest="releases/$(date -u +%Y%m%dT%H%M%SZ)-$commit-$$"
 cp "$candidate" "$manifest.images"
