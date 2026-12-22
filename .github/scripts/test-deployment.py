@@ -28,12 +28,14 @@ elif name=='tar':
     if scenario=='storage-backup': sys.exit(1)
 elif name=='curl':
     if scenario=='http-timeout': sys.exit(28)
-    if '%{http_code}' in args: print('422',end='')
+    if '%{http_code}' in args: print('400' if scenario=='turnstile' else '422',end='')
 elif name=='docker':
     if 'config' in args:
         if scenario=='missing-key': sys.exit(1)
         if '--format' in args:
-            print(json.dumps({'services':{'brandsite-mail':{'environment':{}},'brandsite-backend':{'environment':{
+            print(json.dumps({'services':{'brandsite-mail':{'environment':{}},
+                'brandsite-frontend':{'environment':{'TURNSTILE_SECRET_KEY':'fixture-only' if scenario.startswith('turnstile') else ''}},
+                'brandsite-backend':{'environment':{
                 'INQUIRY_NOTIFICATION_TO':'owner@example.com' if scenario=='missing-smtp' else '',
                 'APP_KEY':'base64:'+'YQ==' if scenario=='invalid-key' else 'base64:'+'YWFh'*10+'YWE=',
                 'DB_USERNAME':'postgres' if scenario=='admin-role' else ('brandsite_user' if scenario=='renamed-role' else 'brandsite_app'),
@@ -104,6 +106,12 @@ class DeploymentTests(unittest.TestCase):
 
     def test_first_and_repeated_deployment(self):
         self.exercise("success", expected_success=True, repeated=True)
+
+    def test_turnstile_rejection_is_the_expected_inquiry_response(self):
+        self.exercise("turnstile", expected_success=True)
+
+    def test_turnstile_secret_without_enforcement_fails(self):
+        self.exercise("turnstile-unenforced")
 
     def test_restricted_role_name_is_configurable(self):
         self.exercise("renamed-role", expected_success=True)
